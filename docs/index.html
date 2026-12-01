@@ -30,18 +30,33 @@
     .card p { margin:0; color:var(--muted); }
     .status { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; }
     .dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+    .section { margin-top:56px; padding-top:34px; border-top:1px solid var(--line); }
+    .section h2 { margin:0 0 8px; font-size:28px; letter-spacing:-.03em; }
+    .section-intro { max-width:720px; color:var(--muted); }
+    .test-panel { margin-top:22px; padding:22px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+    .test-panel .actions { margin:0 0 18px; }
+    .result { min-height:28px; color:var(--muted); }
+    .ports { margin:14px 0 0; padding:0; list-style:none; display:grid; gap:7px; }
+    .ports li { padding:9px 11px; border:1px solid var(--line); border-radius:6px; background:var(--bg); }
+    .ports strong { color:var(--text); }
+    .os-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
+    .os-card { padding:20px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+    .os-card h3 { margin:0 0 9px; font-size:17px; }
+    .os-card p { margin:0 0 10px; color:var(--muted); }
+    .os-card ol { margin:0; padding-left:20px; color:var(--muted); }
+    code { padding:2px 5px; border-radius:4px; background:var(--bg); color:var(--text); font: .9em ui-monospace,SFMono-Regular,Menlo,monospace; }
     footer { border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
-    @media (max-width:700px) { .wrap { padding:18px; } main { padding-top:52px; } .grid { grid-template-columns:1fr; } nav a { margin-left:10px; } }
+    @media (max-width:700px) { .wrap { padding:18px; } main { padding-top:52px; } .grid,.os-grid { grid-template-columns:1fr; } nav a { margin-left:10px; } }
   </style>
 </head>
 <body>
   <header><div class="wrap nav">
     <a class="brand" href="."><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-    <nav><a href="https://github.com/tongatron/fm-1-midi-station/releases">Releases</a><a href="https://github.com/tongatron/fm-1-midi-station/tree/main/web">Web app</a><a href="https://github.com/tongatron/fm-1-midi-station">Source</a></nav>
+    <nav><a href="#midi-test">Test MIDI BLE</a><a href="https://github.com/tongatron/fm-1-midi-station-downloads/releases">Releases</a><a href="https://github.com/tongatron/fm-1-midi-station/tree/main/web">Web app</a><a href="https://github.com/tongatron/fm-1-midi-station">Source</a></nav>
   </div></header>
   <main class="wrap">
     <div class="eyebrow">macOS · BLE MIDI · FM-1</div>
-    <h1>Sequencer MIDI, fatto per suonare.</h1>
+    <h1>FM-1 MIDI Station</h1>
     <p class="lead">FM-1 MIDI Station è una groovebox macOS per controllare FM-1, costruire pattern e portare le idee dal primo step alla performance.</p>
     <div class="actions">
       <a class="button primary" href="https://github.com/tongatron/fm-1-midi-station-downloads/releases/latest">Scarica l’ultima versione</a>
@@ -53,7 +68,86 @@
       <article class="card"><h2>Libreria MIDI</h2><p>Importa più file, conservali localmente, rinominali e gestiscili dalla sidebar.</p></article>
       <article class="card"><h2>Web in arrivo</h2><p>La prossima versione porterà il sequencer nel browser con Web MIDI.</p></article>
     </section>
+    <section class="section" id="midi-test">
+      <h2>Test connessione MIDI BLE</h2>
+      <p class="section-intro">Collega FM-1 al computer, apri questa pagina in HTTPS e premi il pulsante. Il test cerca le porte MIDI esposte dal sistema; non invia note automaticamente.</p>
+      <div class="test-panel">
+        <div class="actions">
+          <button class="button primary" id="test-midi" type="button">Cerca porte MIDI</button>
+          <button class="button" id="panic-midi" type="button" disabled>Invia All Notes Off</button>
+        </div>
+        <div class="result" id="midi-status" role="status">Test non ancora eseguito.</div>
+        <ul class="ports" id="midi-ports" aria-live="polite"></ul>
+      </div>
+      <div class="os-grid" aria-label="Istruzioni per sistema operativo">
+        <article class="os-card">
+          <h3>macOS</h3>
+          <ol>
+            <li>Apri Configurazione MIDI Audio.</li>
+            <li>Vai su Finestra, Mostra Studio MIDI.</li>
+            <li>Premi l’icona Bluetooth MIDI e collega FM-1.</li>
+            <li>Ricarica la pagina e premi Cerca porte MIDI.</li>
+          </ol>
+          <p style="margin-top:12px">Avvio app: <code>open '/Applications/FM-1 MIDI Station.app'</code></p>
+        </article>
+        <article class="os-card">
+          <h3>Windows</h3>
+          <ol>
+            <li>Apri Impostazioni, Bluetooth e dispositivi.</li>
+            <li>Attiva Bluetooth e scegli Aggiungi dispositivo, Bluetooth.</li>
+            <li>Metti FM-1 in modalità rilevabile e completa l’associazione.</li>
+            <li>Usa Chrome o Edge e verifica che FM-1 appaia tra le porte MIDI.</li>
+          </ol>
+        </article>
+        <article class="os-card">
+          <h3>Linux</h3>
+          <ol>
+            <li>Attiva Bluetooth e associa FM-1 dalle impostazioni di sistema.</li>
+            <li>In alternativa usa <code>bluetoothctl</code> con <code>power on</code>, <code>scan on</code> e <code>connect MAC</code>.</li>
+            <li>Verifica la porta MIDI tramite PipeWire/ALSA.</li>
+            <li>Apri la pagina in Chrome o Firefox e premi Cerca porte MIDI.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
   </main>
   <footer><div class="wrap">FM-1 MIDI Station · progetto indipendente per macOS</div></footer>
+  <script>
+    const status = document.getElementById('midi-status');
+    const ports = document.getElementById('midi-ports');
+    const panic = document.getElementById('panic-midi');
+    let midiOutputs = [];
+
+    function renderPort(kind, port) {
+      const item = document.createElement('li');
+      item.innerHTML = '<strong>' + kind + '</strong> · ' + (port.name || 'Porta senza nome') + ' <span>[' + (port.state || 'unknown') + ']</span>';
+      return item;
+    }
+
+    document.getElementById('test-midi').addEventListener('click', async () => {
+      ports.replaceChildren();
+      if (!navigator.requestMIDIAccess) {
+        status.textContent = 'Web MIDI non è disponibile in questo browser. Prova Chrome, Edge o Firefox su HTTPS.';
+        return;
+      }
+      try {
+        const access = await navigator.requestMIDIAccess({ sysex: false });
+        const inputs = [...access.inputs.values()];
+        midiOutputs = [...access.outputs.values()];
+        [...inputs.map(p => ['Ingresso', p]), ...midiOutputs.map(p => ['Uscita', p])]
+          .forEach(([kind, port]) => ports.appendChild(renderPort(kind, port)));
+        const fmPorts = [...inputs, ...midiOutputs].filter(p => /fm-?1|m-vave|bluetooth|midi/i.test(p.name || ''));
+        status.textContent = fmPorts.length ? 'FM-1 o una porta MIDI Bluetooth è stata rilevata.' : (inputs.length || midiOutputs.length ? 'Porte MIDI rilevate, ma FM-1 non è riconoscibile dal nome.' : 'Nessuna porta MIDI rilevata.');
+        panic.disabled = midiOutputs.length === 0;
+      } catch (error) {
+        status.textContent = 'Accesso MIDI negato o non disponibile: ' + error.message;
+      }
+    });
+
+    panic.addEventListener('click', () => {
+      midiOutputs.forEach(output => { for (let channel = 0; channel < 16; channel++) output.send([0xB0 | channel, 123, 0]); });
+      status.textContent = 'All Notes Off inviato su tutti i 16 canali.';
+    });
+  </script>
 </body>
 </html>
