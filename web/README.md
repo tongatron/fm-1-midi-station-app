@@ -1,6 +1,6 @@
 # FM-1 MIDI Station Web
 
-Spazio per la futura versione browser di FM-1 MIDI Station.
+Primo prototipo browser di FM-1 MIDI Station: sequencer a 4 tracce e 16 step, Web MIDI, salvataggio locale ed esportazione JSON.
 
 ## Direzione tecnica
 
@@ -11,4 +11,13 @@ Spazio per la futura versione browser di FM-1 MIDI Station.
 - fallback informativo per browser senza Web MIDI;
 - eventuale bridge BLE separato, se il browser non espone FM-1 come porta MIDI.
 
-La landing pubblicata da GitHub Pages vive in `docs/`. Il codice web vero e proprio verrà aggiunto qui senza mescolarlo al target Swift in `Sources/`.
+La landing pubblicata da GitHub Pages vive in `docs/`. Il codice web vero e proprio vive qui senza mescolarsi al target Swift in `Sources/`.
+
+## Avvio locale
+
+```sh
+cd web
+python3 -m http.server 8765
+```
+
+Apri `http://localhost:8765/`. Per Web MIDI in produzione serve HTTPS.

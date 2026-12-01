@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM-1 MIDI Station · Web app</title>
+  <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../docs/"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+    <span class="eyebrow">Web app · Web MIDI</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Browser sequencer</p>
+        <h1>Costruisci un groove.</h1>
+        <p class="intro">Un primo sequencer a 16 step per provare pattern MIDI direttamente dal browser.</p>
+      </div>
+      <div class="connection-card">
+        <span class="status-dot" id="status-dot"></span>
+        <div><strong id="midi-status">MIDI non connesso</strong><small>Chrome, Edge o Firefox su HTTPS</small></div>
+        <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
+      </div>
+    </section>
+
+    <section class="panel transport" aria-label="Trasporto">
+      <div class="transport-actions">
+        <button class="button primary" id="play" type="button">Play</button>
+        <button class="button" id="stop" type="button">Stop</button>
+        <button class="button" id="clear" type="button">Azzera</button>
+      </div>
+      <label class="control">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
+      <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
+      <span class="step-readout" id="step-readout">Step 1 / 16</span>
+    </section>
+
+    <section class="panel sequencer-panel" aria-labelledby="pattern-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Pattern 01</p><h2 id="pattern-title">FM-1 groove</h2></div>
+        <div class="panel-actions"><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
+      </div>
+      <div class="grid-wrap">
+        <div class="track-labels" aria-hidden="true"><span>TRACCIA</span><span>KICK</span><span>SNARE</span><span>HAT</span><span>BASS</span></div>
+        <div class="step-grid" id="step-grid" aria-label="Griglia sequencer"></div>
+      </div>
+      <p class="hint">Clicca gli step per attivarli. Ogni traccia invia una nota MIDI diversa sul canale 1.</p>
+    </section>
+
+    <section class="info-grid">
+      <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>Connessione sicura</h2><p>Il browser cerca solo le porte MIDI disponibili sul tuo computer. Nessun dato viene inviato a un server.</p></article>
+      <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
+      <article class="panel info-card"><p class="eyebrow">Prossimo passo</p><h2>Import MIDI</h2><p>La base è pronta per aggiungere importazione di file MIDI e più pattern.</p></article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
