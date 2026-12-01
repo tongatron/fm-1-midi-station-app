@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM-1 MIDI Station</title>
+  <meta name="description" content="Sequencer e groovebox MIDI per FM-1 su macOS.">
+  <style>
+    :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#f0f6fc; --muted:#8b949e; --accent:#a371f7; --green:#3fb950; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .wrap { max-width:1080px; margin:0 auto; padding:24px; }
+    header { border-bottom:1px solid var(--line); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:700; letter-spacing:.03em; }
+    .mark { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--line); border-radius:8px; color:var(--accent); background:var(--panel); }
+    nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:14px; }
+    nav a:hover { color:var(--text); }
+    main { padding:76px 0 56px; }
+    .eyebrow { color:var(--accent); font-weight:700; font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { max-width:760px; margin:12px 0 18px; font-size:clamp(42px,8vw,82px); line-height:1.02; letter-spacing:-.06em; }
+    .lead { max-width:650px; color:var(--muted); font-size:20px; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin:30px 0 56px; }
+    .button { display:inline-flex; align-items:center; min-height:42px; padding:0 16px; border:1px solid var(--line); border-radius:7px; color:var(--text); text-decoration:none; font-weight:600; background:var(--panel); }
+    .button.primary { border-color:rgba(163,113,247,.7); background:var(--accent); color:#160d25; }
+    .button:hover { border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .card { padding:22px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+    .card h2 { margin:0 0 8px; font-size:17px; }
+    .card p { margin:0; color:var(--muted); }
+    .status { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+    footer { border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+    @media (max-width:700px) { .wrap { padding:18px; } main { padding-top:52px; } .grid { grid-template-columns:1fr; } nav a { margin-left:10px; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap nav">
+    <a class="brand" href="."><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+    <nav><a href="https://github.com/tongatron/fm-1-midi-station/releases">Releases</a><a href="https://github.com/tongatron/fm-1-midi-station">Source</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="eyebrow">macOS · BLE MIDI · FM-1</div>
+    <h1>Sequencer MIDI, fatto per suonare.</h1>
+    <p class="lead">FM-1 MIDI Station è una groovebox macOS per controllare FM-1, costruire pattern e portare le idee dal primo step alla performance.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/tongatron/fm-1-midi-station/releases/latest">Scarica l’ultima versione</a>
+      <a class="button" href="https://github.com/tongatron/fm-1-midi-station/releases">Vedi tutte le versioni</a>
+    </div>
+    <div class="status"><span class="dot"></span> Versione in sviluppo · Apple silicon</div>
+    <section class="grid" aria-label="Funzioni">
+      <article class="card"><h2>Step sequencer</h2><p>Pattern MIDI a 16 step, velocity, mute, solo e controllo del tempo.</p></article>
+      <article class="card"><h2>Libreria MIDI</h2><p>Importa più file, conservali localmente, rinominali e gestiscili dalla sidebar.</p></article>
+      <article class="card"><h2>Performance</h2><p>Play live, tastiera Mac, tastiera grafica e collegamento BLE MIDI a FM-1.</p></article>
+    </section>
+  </main>
+  <footer><div class="wrap">FM-1 MIDI Station · progetto indipendente per macOS</div></footer>
+</body>
+</html>

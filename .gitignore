@@ -1,0 +1,4 @@
+.build/
+.swift-module-cache/
+.DS_Store
+
