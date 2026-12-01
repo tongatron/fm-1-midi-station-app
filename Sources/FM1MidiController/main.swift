@@ -78,7 +78,8 @@ struct ContentView: View {
     @StateObject private var midi = MIDIManager()
     @StateObject private var midiLibrary = MIDILibrary()
     @State private var velocity = 100.0
-    @State private var channel = 1.0
+    @State private var noteChannel = 1.0
+    @State private var fxChannel = 2.0
     @State private var keyboardBase = 48
     @State private var root = 0
     @State private var scale = ScaleMode.chromatic
@@ -86,6 +87,11 @@ struct ContentView: View {
     @State private var sustain = false
     @State private var ccNumber = 1.0
     @State private var ccValue = 64.0
+    @State private var fxValues: [Int: Double] = [
+        0: 0, 1: 0, 2: 64, 3: 0, 4: 0, 5: 0, 6: 50, 7: 25,
+        8: 0, 9: 50, 10: 50, 11: 25, 12: 0, 13: 50, 14: 50, 15: 50,
+        16: 0, 17: 50, 18: 50, 19: 25, 20: 0, 21: 50, 22: 50, 23: 25
+    ]
     @State private var activeNotes: Set<Int> = []
     @State private var midiSequence: MIDISequence?
     @State private var showMIDIImporter = false
@@ -261,7 +267,7 @@ struct ContentView: View {
                     Circle().fill(midi.selectedID == nil ? .gray : .green).frame(width: 8, height: 8)
                     Text(midi.selectedID == nil ? "Offline" : "FM-1 online").font(.caption)
                 }
-                Text("CH \(Int(channel))  •  VEL \(Int(velocity))").font(.caption.monospaced()).foregroundStyle(.secondary)
+                Text("NOTE CH \(Int(noteChannel))  •  FX CH \(Int(fxChannel))").font(.caption.monospaced()).foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 22)
@@ -328,6 +334,14 @@ struct ContentView: View {
                     Text("PERFORMANCE").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                     Spacer()
                     Button("Tutte note off") { midi.send([0xB0 | channelByte, 123, 0]); activeNotes.removeAll() }.buttonStyle(.bordered)
+                    Picker("Note", selection: $noteChannel) {
+                        ForEach(1...16, id: \.self) { Text("N \($0)").tag(Double($0)) }
+                    }
+                    .frame(width: 76)
+                    Picker("FX", selection: $fxChannel) {
+                        ForEach(1...16, id: \.self) { Text("FX \($0)").tag(Double($0)) }
+                    }
+                    .frame(width: 78)
                     Toggle("Accordi", isOn: $chordMode).toggleStyle(.switch)
                     Toggle("Sustain", isOn: $sustain).toggleStyle(.switch)
                 }
@@ -348,6 +362,7 @@ struct ContentView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 18)
             .background(panelBackground)
+            effectsPanel
         }
         .background(appBackground)
     }
@@ -409,21 +424,28 @@ struct ContentView: View {
     private func toggleSequencer() {
         if isSequencerPlaying { stopSequencer(); return }
         isSequencerPlaying = true
+        midi.send([0xFA]) // Start: FM-1 riparte dallo step 0.
         sequencerTask = Task { @MainActor in
             while !Task.isCancelled {
-                let interval = 60.0 / max(30.0, tempo) / 4.0
+                let clockInterval = 60.0 / max(30.0, tempo) / 24.0
                 let soloActive = sequencerTracks.contains(where: { $0.isSolo })
                 currentStep = (currentStep + 1) % 16
-                for track in sequencerTracks where !track.isMuted && (!soloActive || track.isSolo) {
-                    guard let note = track.steps[currentStep].note else { continue }
-                    midi.send([0x90 | UInt8(max(0, min(15, track.channel - 1))), UInt8(note), UInt8(track.steps[currentStep].velocity)])
+                for clock in 0..<6 {
+                    midi.send([0xF8]) // MIDI Clock: 24 tick per quarter note.
+                    if clock == 0 {
+                        for track in sequencerTracks where !track.isMuted && (!soloActive || track.isSolo) {
+                            guard let note = track.steps[currentStep].note else { continue }
+                            midi.send([0x90 | UInt8(max(0, min(15, track.channel - 1))), UInt8(note), UInt8(track.steps[currentStep].velocity)])
+                        }
+                    }
+                    if clock == 4 {
+                        for track in sequencerTracks where !track.isMuted && (!soloActive || track.isSolo) {
+                            guard let note = track.steps[currentStep].note else { continue }
+                            midi.send([0x80 | UInt8(max(0, min(15, track.channel - 1))), UInt8(note), 0])
+                        }
+                    }
+                    try? await Task.sleep(for: .seconds(clockInterval))
                 }
-                try? await Task.sleep(for: .seconds(interval * 0.78))
-                for track in sequencerTracks where !track.isMuted && (!soloActive || track.isSolo) {
-                    guard let note = track.steps[currentStep].note else { continue }
-                    midi.send([0x80 | UInt8(max(0, min(15, track.channel - 1))), UInt8(note), 0])
-                }
-                try? await Task.sleep(for: .seconds(interval * 0.22))
             }
         }
     }
@@ -433,10 +455,73 @@ struct ContentView: View {
         sequencerTask = nil
         isSequencerPlaying = false
         currentStep = 0
+        midi.send([0xFC]) // Stop.
         midi.send([0xB0 | channelByte, 123, 0])
     }
 
-    private var channelByte: UInt8 { UInt8(max(0, min(15, Int(channel) - 1))) }
+    private var channelByte: UInt8 { UInt8(max(0, min(15, Int(noteChannel) - 1))) }
+    private var fxChannelByte: UInt8 { UInt8(max(0, min(15, Int(fxChannel) - 1))) }
+
+    private var effectsPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("FM-1 FX").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                Text("CC 0–23").font(.caption2.monospaced()).foregroundStyle(.secondary)
+                Spacer()
+                Text("FX channel \(Int(fxChannel))").font(.caption2.monospaced()).foregroundStyle(.secondary)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(FM1EffectParameter.allCases) { parameter in
+                        fxControl(parameter)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .background(panelBackground)
+    }
+
+    @ViewBuilder
+    private func fxControl(_ parameter: FM1EffectParameter) -> some View {
+        let value = Binding<Double>(
+            get: { fxValues[parameter.cc] ?? 0 },
+            set: { newValue in
+                fxValues[parameter.cc] = newValue
+                sendFXCC(parameter.cc, value: newValue)
+            }
+        )
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Text(parameter.title).font(.caption.weight(.semibold)).lineLimit(1)
+                Text("CC \(parameter.cc)").font(.system(size: 9, design: .monospaced)).foregroundStyle(.secondary)
+            }
+            if parameter.isSwitch {
+                Toggle("", isOn: Binding(
+                    get: { (fxValues[parameter.cc] ?? 0) > 0 },
+                    set: { enabled in
+                        let newValue = enabled ? 1.0 : 0.0
+                        fxValues[parameter.cc] = newValue
+                        sendFXCC(parameter.cc, value: newValue)
+                    }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+            } else {
+                Slider(value: value, in: 0...parameter.maximum, step: 1)
+                Text("\(Int(fxValues[parameter.cc] ?? 0)) / \(Int(parameter.maximum))")
+                    .font(.system(size: 9, design: .monospaced)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(10)
+        .frame(width: parameter.isSwitch ? 92 : 142, height: 66, alignment: .topLeading)
+        .background(elevatedBackground, in: RoundedRectangle(cornerRadius: 7))
+    }
+
+    private func sendFXCC(_ cc: Int, value: Double) {
+        midi.send([0xB0 | fxChannelByte, UInt8(cc), UInt8(max(0, min(127, Int(value.rounded()))))])
+    }
 
     private func quantizedNote(_ note: Int) -> Int {
         guard scale != .chromatic else { return note }
@@ -591,6 +676,55 @@ struct ContentView: View {
             let note = min(127, max(0, keyboardBase + offset))
             if event.type == .keyDown { play(note: note, autoRelease: false) } else { release(note: note) }
             return nil
+        }
+    }
+}
+
+enum FM1EffectParameter: Int, CaseIterable, Identifiable {
+    case filterSwitch = 0, filterType, filterCutoff, filterQ
+    case reverbSwitch, reverbType, reverbDecay, reverbMix
+    case delaySwitch, delayDecay, delayRate, delayMix
+    case distortionSwitch, distortionGain, distortionTone, distortionLevel
+    case chorusSwitch, chorusFreq, chorusDepth, chorusMix
+    case phaserSwitch, phaserFreq, phaserDepth, phaserMix
+
+    var id: Int { rawValue }
+    var cc: Int { rawValue }
+    var title: String {
+        switch self {
+        case .filterSwitch: return "Filter"
+        case .filterType: return "Filter type"
+        case .filterCutoff: return "Cutoff"
+        case .filterQ: return "Filter Q"
+        case .reverbSwitch: return "Reverb"
+        case .reverbType: return "Reverb type"
+        case .reverbDecay: return "Reverb decay"
+        case .reverbMix: return "Reverb mix"
+        case .delaySwitch: return "Delay"
+        case .delayDecay: return "Delay decay"
+        case .delayRate: return "Delay rate"
+        case .delayMix: return "Delay mix"
+        case .distortionSwitch: return "Distortion"
+        case .distortionGain: return "Dist gain"
+        case .distortionTone: return "Dist tone"
+        case .distortionLevel: return "Dist level"
+        case .chorusSwitch: return "Chorus"
+        case .chorusFreq: return "Chorus freq"
+        case .chorusDepth: return "Chorus depth"
+        case .chorusMix: return "Chorus mix"
+        case .phaserSwitch: return "Phaser"
+        case .phaserFreq: return "Phaser freq"
+        case .phaserDepth: return "Phaser depth"
+        case .phaserMix: return "Phaser mix"
+        }
+    }
+    var isSwitch: Bool { [0, 4, 8, 12, 16, 20].contains(cc) }
+    var maximum: Double {
+        switch self {
+        case .filterType, .reverbType: return 2
+        case .filterQ: return 10
+        case .filterCutoff: return 107
+        default: return 100
         }
     }
 }

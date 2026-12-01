@@ -12,6 +12,8 @@ Controller macOS nativo in SwiftUI/CoreMIDI per suonare la M-VAVE FM-1 via BLE M
 - selezione e refresh delle destinazioni CoreMIDI.
 - interfaccia full screen con header compatto, sidebar tracce e tema scuro/chiaro;
 - step sequencer MIDI a 4 tracce e 16 step con Play/Stop, BPM, mute, solo, note e velocity;
+- canale note e canale effetti separati, con i 24 CC FX documentati per FM-1;
+- MIDI Clock a 24 tick per quarto e messaggi Start/Stop per il transport esterno;
 - tastiera computer `A W S E D F T G Y H U J K`, con note nere e bianche;
 - importazione di file MIDI Standard `.mid` / `.midi`;
 - libreria persistente dei MIDI importati nell’Application Support dell’app, con selezione, riproduzione, rinomina ed eliminazione;
