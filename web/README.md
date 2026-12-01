@@ -1,6 +1,6 @@
 # FM-1 MIDI Station Web
 
-Primo prototipo browser di FM-1 MIDI Station: sequencer a 4 tracce e 16 step, Web MIDI, salvataggio locale ed esportazione JSON.
+Primo prototipo browser di FM-1 MIDI Station: sequencer a 4 tracce e 16 step, Web MIDI, importazione MIDI, salvataggio locale ed esportazione JSON.
 
 ## Direzione tecnica
 
