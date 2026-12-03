@@ -15,6 +15,7 @@ const state = {
   pattern: trackNames.map(() => Array(stepCount).fill(false)),
   midiAccess: null,
   outputs: [],
+  inputs: [],
   output: null,
   playing: false,
   step: 0,
@@ -23,6 +24,14 @@ const state = {
   noteChannel: 1,
   fxChannel: 1,
   fxValues: Object.fromEntries(sloopFx.map(([, cc]) => [cc, 0])),
+  recording: false,
+  recordMode: 'step',
+  recordTrack: 0,
+  quantize: 1,
+  overdub: true,
+  recordStartAt: 0,
+  recordStep: 0,
+  recordedEvents: [],
 };
 
 const grid = document.getElementById('step-grid');
@@ -34,6 +43,12 @@ const statusDot = document.getElementById('status-dot');
 const noteChannelSelect = document.getElementById('note-channel');
 const fxChannelSelect = document.getElementById('fx-channel');
 const fxGrid = document.getElementById('fx-grid');
+const recordButton = document.getElementById('record');
+const recordModeSelect = document.getElementById('record-mode');
+const recordTrackSelect = document.getElementById('record-track');
+const quantizeSelect = document.getElementById('quantize');
+const overdubInput = document.getElementById('overdub');
+const recordStatus = document.getElementById('record-status');
 
 function renderGrid() {
   grid.replaceChildren();
@@ -70,6 +85,84 @@ function highlightStep() {
 
 function send(message) {
   if (state.output) state.output.send(message);
+}
+
+function setRecordStatus(message) {
+  recordStatus.textContent = message;
+}
+
+function noteOnMessage(data) {
+  return (data[0] & 0xf0) === 0x90 && data[2] > 0;
+}
+
+function handleIncomingMidi(event) {
+  const data = [...event.data];
+  if (!noteOnMessage(data) || !state.recording) return;
+  const note = data[1];
+  const velocity = data[2];
+  if (state.recordMode === 'step') {
+    state.pattern[state.recordTrack][state.recordStep] = true;
+    state.recordStep = (state.recordStep + 1) % stepCount;
+    renderGrid();
+    setRecordStatus(`Registrata nota ${note} · step ${state.recordStep || stepCount}`);
+    return;
+  }
+  state.recordedEvents.push({ note, velocity, time: performance.now() });
+  setRecordStatus(`${state.recordedEvents.length} note catturate`);
+}
+
+function bindMidiInputs() {
+  state.inputs.forEach(input => { input.onmidimessage = handleIncomingMidi; });
+}
+
+function stopRecording() {
+  if (!state.recording) return;
+  state.recording = false;
+  recordButton.classList.remove('recording');
+  recordButton.setAttribute('aria-pressed', 'false');
+  recordButton.textContent = 'REC';
+  if (state.recordMode === 'live' && state.recordedEvents.length) {
+    const stepDuration = 60000 / Number(bpmInput.value || 120) / 4;
+    const firstTime = state.recordStartAt;
+    state.recordedEvents.forEach(event => {
+      const rawStep = Math.max(0, (event.time - firstTime) / stepDuration);
+      const quantum = Number(state.quantize);
+      const step = Math.round((quantum ? Math.round(rawStep / quantum) * quantum : rawStep)) % stepCount;
+      state.pattern[state.recordTrack][step] = true;
+    });
+    renderGrid();
+    setRecordStatus(`${state.recordedEvents.length} note registrate e quantizzate`);
+  } else if (state.recordMode === 'live') {
+    setRecordStatus('Nessuna nota ricevuta durante la registrazione');
+  } else {
+    setRecordStatus('Step Rec completato');
+  }
+  state.recordedEvents = [];
+}
+
+function startRecording() {
+  if (state.recording) {
+    stopRecording();
+    return;
+  }
+  if (!state.inputs.length) {
+    setRecordStatus('Nessun ingresso MIDI: premi Connetti MIDI e collega una tastiera o FM-1.');
+    return;
+  }
+  state.recordMode = recordModeSelect.value;
+  state.recordTrack = Number(recordTrackSelect.value);
+  state.quantize = Number(quantizeSelect.value);
+  state.overdub = overdubInput.checked;
+  if (!state.overdub) state.pattern[state.recordTrack] = Array(stepCount).fill(false);
+  state.recordedEvents = [];
+  state.recordStartAt = performance.now();
+  state.recordStep = state.step;
+  state.recording = true;
+  recordButton.classList.add('recording');
+  recordButton.setAttribute('aria-pressed', 'true');
+  recordButton.textContent = 'STOP REC';
+  setRecordStatus(state.recordMode === 'step' ? 'In ascolto: suona le note per riempire gli step' : 'In ascolto: registrazione live in corso');
+  bindMidiInputs();
 }
 
 function midiChannel(channel) {
@@ -190,9 +283,15 @@ function updateOutputs() {
   }
 }
 
+function updateInputs() {
+  state.inputs = [...state.midiAccess.inputs.values()];
+  bindMidiInputs();
+}
+
 function refreshMidiPorts() {
   if (!state.midiAccess) return;
   state.outputs = [...state.midiAccess.outputs.values()];
+  updateInputs();
   updateOutputs();
   if (!state.outputs.length) midiStatus.textContent = 'Collega FM-1 via USB/cavo o BLE';
 }
@@ -307,7 +406,7 @@ async function importMidiFile(file) {
 
 document.getElementById('connect-midi').addEventListener('click', connectMidi);
 document.getElementById('play').addEventListener('click', start);
-document.getElementById('stop').addEventListener('click', stop);
+document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); });
 document.getElementById('clear').addEventListener('click', () => { stop(); state.pattern = trackNames.map(() => Array(stepCount).fill(false)); renderGrid(); });
 document.getElementById('save').addEventListener('click', savePattern);
 document.getElementById('export').addEventListener('click', exportPattern);
@@ -321,6 +420,11 @@ document.getElementById('panic').addEventListener('click', () => {
   for (let channel = 0; channel < 16; channel += 1) send([0xb0 | channel, 123, 0]);
   midiStatus.textContent = state.output ? 'Sloop: All Notes Off inviato' : 'Nessuna porta MIDI selezionata';
 });
+recordButton.addEventListener('click', startRecording);
+recordModeSelect.addEventListener('change', () => { state.recordMode = recordModeSelect.value; });
+recordTrackSelect.addEventListener('change', () => { state.recordTrack = Number(recordTrackSelect.value); });
+quantizeSelect.addEventListener('change', () => { state.quantize = Number(quantizeSelect.value); });
+overdubInput.addEventListener('change', () => { state.overdub = overdubInput.checked; });
 
 loadPattern();
 renderChannelSelect(noteChannelSelect, state.noteChannel);

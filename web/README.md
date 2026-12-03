@@ -7,6 +7,7 @@ Controller browser per il firmware Sloop: sequencer a 4 tracce e 16 step, Web MI
 - interfaccia sequencer condivisa con la versione macOS;
 - Web MIDI per Chrome, Edge e Firefox in contesto HTTPS, con rilevamento delle porte USB/cavo e BLE;
 - integrazione Sloop con canale note, canale FX, MIDI Clock Start/Stop, All Notes Off e CC 0–23;
+- Live Rec dagli ingressi MIDI con modalità Step Rec o Live Rec, overdub e quantizzazione 1/16, 1/8, 1/4 o libera;
 - importazione ed esportazione di file MIDI nel browser;
 - salvataggio locale dei progetti;
 - fallback informativo per browser senza Web MIDI;

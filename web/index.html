@@ -40,6 +40,21 @@
       <span class="step-readout" id="step-readout">Step 1 / 16</span>
     </section>
 
+    <section class="panel record-panel" aria-labelledby="record-title">
+      <div class="record-heading">
+        <div><p class="eyebrow">Live record</p><h2 id="record-title">Registra dal MIDI</h2></div>
+        <button class="button record-button" id="record" type="button" aria-pressed="false">REC</button>
+      </div>
+      <div class="record-controls">
+        <label class="control">Modalità <select id="record-mode"><option value="step">Step Rec</option><option value="live">Live Rec</option></select></label>
+        <label class="control">Traccia <select id="record-track"><option value="0">KICK</option><option value="1">SNARE</option><option value="2">HAT</option><option value="3">BASS</option></select></label>
+        <label class="control">Quantize <select id="quantize"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="0">Off</option></select></label>
+        <label class="control checkbox-control"><input id="overdub" type="checkbox" checked> Overdub</label>
+        <span class="record-status" id="record-status">Pronto per registrare dall’ingresso MIDI.</span>
+      </div>
+      <p class="hint">Step Rec avanza una casella per nota. Live Rec conserva il timing e lo quantizza sulla griglia al termine.</p>
+    </section>
+
     <section class="panel sequencer-panel" aria-labelledby="pattern-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Pattern 01</p><h2 id="pattern-title">FM-1 groove</h2></div>
