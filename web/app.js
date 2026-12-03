@@ -57,6 +57,13 @@ function send(message) {
   if (state.output) state.output.send(message);
 }
 
+function connectionType(output) {
+  const label = `${output.name || ''} ${output.manufacturer || ''}`.toLowerCase();
+  if (/ble|bluetooth|wireless/.test(label)) return 'BLE';
+  if (/usb|midi cable|interface|focusrite|roland|arturia|akai|m-audio/.test(label)) return 'USB/cavo';
+  return 'MIDI';
+}
+
 function tick() {
   state.pattern.forEach((track, index) => {
     if (!track[state.step]) return;
@@ -90,15 +97,24 @@ function updateOutputs() {
   state.outputs.forEach((output, index) => {
     const option = document.createElement('option');
     option.value = index;
-    option.textContent = output.name || `Porta MIDI ${index + 1}`;
+    option.textContent = `${output.name || `Porta MIDI ${index + 1}`} · ${connectionType(output)}`;
     outputSelect.appendChild(option);
   });
   state.output = state.outputs[0] || null;
   outputSelect.disabled = state.outputs.length === 0;
   if (state.output) {
-    midiStatus.textContent = `${state.output.name || 'Porta MIDI'} collegata`;
+    midiStatus.textContent = `${state.output.name || 'Porta MIDI'} collegata · ${connectionType(state.output)}`;
     statusDot.classList.add('connected');
+  } else {
+    statusDot.classList.remove('connected');
   }
+}
+
+function refreshMidiPorts() {
+  if (!state.midiAccess) return;
+  state.outputs = [...state.midiAccess.outputs.values()];
+  updateOutputs();
+  if (!state.outputs.length) midiStatus.textContent = 'Collega FM-1 via USB/cavo o BLE';
 }
 
 async function connectMidi() {
@@ -108,9 +124,8 @@ async function connectMidi() {
   }
   try {
     state.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-    state.outputs = [...state.midiAccess.outputs.values()];
-    updateOutputs();
-    if (!state.outputs.length) midiStatus.textContent = 'Nessuna uscita MIDI rilevata';
+    state.midiAccess.onstatechange = refreshMidiPorts;
+    refreshMidiPorts();
   } catch (error) {
     midiStatus.textContent = `Accesso MIDI negato: ${error.message}`;
   }

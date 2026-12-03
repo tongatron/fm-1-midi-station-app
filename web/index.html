@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="../docs/"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-    <span class="eyebrow">Web app · Web MIDI</span>
+    <span class="eyebrow">Web app · USB MIDI + BLE MIDI</span>
   </header>
 
   <main class="shell">
@@ -22,7 +22,7 @@
       </div>
       <div class="connection-card">
         <span class="status-dot" id="status-dot"></span>
-        <div><strong id="midi-status">MIDI non connesso</strong><small>Chrome, Edge o Firefox su HTTPS</small></div>
+        <div><strong id="midi-status">MIDI non connesso</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
         <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
       </div>
     </section>
@@ -47,11 +47,11 @@
         <div class="track-labels" aria-hidden="true"><span>TRACCIA</span><span>KICK</span><span>SNARE</span><span>HAT</span><span>BASS</span></div>
         <div class="step-grid" id="step-grid" aria-label="Griglia sequencer"></div>
       </div>
-      <p class="hint">Clicca gli step per attivarli. Ogni traccia invia una nota MIDI diversa sul canale 1.</p>
+      <p class="hint">Clicca gli step per attivarli. Ogni traccia invia una nota MIDI diversa sul canale 1, via USB/cavo o BLE.</p>
     </section>
 
     <section class="info-grid">
-      <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>Connessione sicura</h2><p>Il browser cerca solo le porte MIDI disponibili sul tuo computer. Nessun dato viene inviato a un server.</p></article>
+      <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>USB/cavo e BLE</h2><p>Il browser cerca le porte MIDI disponibili, sia da USB/cavo sia da Bluetooth MIDI. Nessun dato viene inviato a un server.</p></article>
       <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
       <article class="panel info-card"><p class="eyebrow">Prossimo passo</p><h2>Import MIDI</h2><p>La base è pronta per aggiungere importazione di file MIDI e più pattern.</p></article>
     </section>
