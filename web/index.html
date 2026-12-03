@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-    <span class="eyebrow">Web app · USB MIDI + BLE MIDI</span>
+    <span class="eyebrow">Sloop firmware · USB MIDI + BLE MIDI</span>
   </header>
 
   <main class="shell">
@@ -18,11 +18,11 @@
       <div>
         <p class="eyebrow">Browser sequencer</p>
         <h1>Costruisci un groove.</h1>
-        <p class="intro">Un primo sequencer a 16 step per provare pattern MIDI direttamente dal browser.</p>
+        <p class="intro">Sequencer browser per suonare FM-1 e controllare il firmware Sloop in tempo reale.</p>
       </div>
       <div class="connection-card">
         <span class="status-dot" id="status-dot"></span>
-        <div><strong id="midi-status">MIDI non connesso</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
+        <div><strong id="midi-status">Sloop non connesso</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
         <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
       </div>
     </section>
@@ -34,6 +34,8 @@
         <button class="button" id="clear" type="button">Azzera</button>
       </div>
       <label class="control">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
+      <label class="control">Note CH <select id="note-channel"></select></label>
+      <label class="control">FX CH <select id="fx-channel"></select></label>
       <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
       <span class="step-readout" id="step-readout">Step 1 / 16</span>
     </section>
@@ -47,13 +49,22 @@
         <div class="track-labels" aria-hidden="true"><span>TRACCIA</span><span>KICK</span><span>SNARE</span><span>HAT</span><span>BASS</span></div>
         <div class="step-grid" id="step-grid" aria-label="Griglia sequencer"></div>
       </div>
-      <p class="hint">Clicca gli step per attivarli. Ogni traccia invia una nota MIDI diversa sul canale 1, via USB/cavo o BLE.</p>
+      <p class="hint">Clicca gli step per attivarli. Le note seguono Note CH; il firmware Sloop riceve anche MIDI Clock e transport.</p>
+    </section>
+
+    <section class="panel sloop-panel" aria-labelledby="sloop-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Sloop firmware</p><h2 id="sloop-title">FM-1 FX control</h2></div>
+        <div class="panel-actions"><button class="button" id="panic" type="button">All Notes Off</button></div>
+      </div>
+      <p class="section-intro">I controlli inviano i CC documentati dal firmware Sloop sul canale FX selezionato. Le modifiche vengono inviate subito alla macchina.</p>
+      <div class="fx-grid" id="fx-grid"></div>
     </section>
 
     <section class="info-grid">
       <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>USB/cavo e BLE</h2><p>Il browser cerca le porte MIDI disponibili, sia da USB/cavo sia da Bluetooth MIDI. Nessun dato viene inviato a un server.</p></article>
       <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
-      <article class="panel info-card"><p class="eyebrow">Prossimo passo</p><h2>Import MIDI</h2><p>La base è pronta per aggiungere importazione di file MIDI e più pattern.</p></article>
+      <article class="panel info-card"><p class="eyebrow">SLOOP</p><h2>Firmware aware</h2><p>Note, clock, transport e 24 FX CC seguono il protocollo usato dall’app macOS.</p></article>
     </section>
   </main>
   <script src="app.js"></script>
