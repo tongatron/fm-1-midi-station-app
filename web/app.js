@@ -3,6 +3,12 @@ const trackNotes = [60, 60, 60, 36];
 const drumLanes = [[36, 'KICK'], [35, 'KICK 2'], [38, 'SNARE'], [39, 'CLAP'], [42, 'HAT'], [46, 'OPEN HAT'], [44, 'PEDAL'], [37, 'RIM'],
   [40, 'SNARE 2'], [43, 'LOW TOM'], [48, 'HI TOM'], [49, 'CRASH'], [51, 'RIDE'], [70, 'SHAKER'], [63, 'CONGA'], [56, 'COWBELL']];
 const stepCount = 16;
+const SLOOP_HDR = [0x7d, 0x46, 0x4c];
+const SLOOP_CMD = { INFO: 1, DESC: 5, PRESET: 8, TRACK: 27, TRACK_MIX: 28, TRACK_DUMP: 29, TRACK_STEP: 30, TRACK_PARAM: 31, DRUM_STEP: 33 };
+const v14enc = value => { const u = Math.max(-8192, Math.min(8191, Math.round(value))) + 8192; return [u & 0x7f, (u >> 7) & 0x7f]; };
+const v14dec = (lo, hi) => (lo | (hi << 7)) - 8192;
+const sloopFrame = (cmd, args = []) => [0xf0, ...SLOOP_HDR, cmd & 0x7f, ...args.map(value => value & 0x7f), 0xf7];
+const sloopUnframe = data => data?.[0] === 0xf0 && data?.[data.length - 1] === 0xf7 && SLOOP_HDR.every((value, index) => data[index + 1] === value) ? { cmd: data[4], args: [...data.slice(5, -1)] } : null;
 const storageKey = 'fm1-midi-station-web-pattern-v1';
 const sloopFx = [
   ['Filter', 0, true, 1], ['Filter type', 1, false, 2], ['Cutoff', 2, false, 107], ['Filter Q', 3, false, 10],
@@ -60,6 +66,7 @@ const state = {
   recordStartAt: 0,
   recordStep: 0,
   recordedEvents: [],
+  sloop: { link: null, input: null, info: null, tracks: [], dumps: [], params: [], syncing: false },
 };
 
 const grid = document.getElementById('step-grid');
@@ -83,6 +90,13 @@ const stepEditor = document.getElementById('step-editor');
 const sceneBank = document.getElementById('scene-bank');
 const sceneNameInput = document.getElementById('scene-name');
 const songChain = document.getElementById('song-chain');
+const deviceState = document.getElementById('device-state');
+const deviceVersion = document.getElementById('device-version');
+const devicePreset = document.getElementById('device-preset');
+const deviceLevel = document.getElementById('device-level');
+const deviceLevelValue = document.getElementById('device-level-value');
+const deviceMute = document.getElementById('device-mute');
+const deviceParams = document.getElementById('device-params');
 
 function clonePattern(pattern) {
   return pattern.map(track => [...track]);
@@ -134,7 +148,9 @@ function renderTrackBank() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `track-button track-${index}${index === state.selectedTrack ? ' active' : ''}`;
-    button.innerHTML = `<span class="track-number">${index + 1}</span><span><strong>${name}</strong><small>${index === 3 ? '16 drum lane' : 'poly synth'}</small></span>`;
+    const deviceTrack = state.sloop.tracks[index];
+    const mix = deviceTrack ? ` · ${deviceTrack.level} ${deviceTrack.mute ? 'MUTE' : ''}` : '';
+    button.innerHTML = `<span class="track-number">${index + 1}</span><span><strong>${name}</strong><small>${index === 3 ? '16 drum lane' : 'poly synth'}${mix}</small></span>`;
     button.setAttribute('aria-pressed', String(index === state.selectedTrack));
     button.addEventListener('click', () => selectTrack(index));
     trackBank.appendChild(button);
@@ -149,6 +165,111 @@ function selectTrack(index) {
   state.selectedTrack = index;
   renderTrackBank();
   renderGrid();
+  renderDeviceState();
+}
+
+class SloopLink {
+  constructor(output) { this.output = output; this.pending = null; this.queue = []; this.closed = false; }
+  request(cmd, args = [], timeout = 900) {
+    return new Promise((resolve, reject) => { this.queue.push({ cmd, args, resolve, reject, timeout }); this.pump(); });
+  }
+  pump() {
+    if (this.pending || this.closed || !this.queue.length) return;
+    const item = this.pending = this.queue.shift();
+    try { this.output.send(sloopFrame(item.cmd, item.args)); } catch (error) { this.finish(null, error); return; }
+    item.timer = window.setTimeout(() => this.finish(null, new Error(`SysEx timeout cmd ${item.cmd}`)), item.timeout);
+  }
+  receive(data) {
+    const frame = sloopUnframe(data);
+    if (!frame) return;
+    const item = this.pending;
+    if (!item || frame.cmd !== item.cmd) return;
+    const matches = item.cmd === SLOOP_CMD.TRACK_STEP || item.cmd === SLOOP_CMD.TRACK_PARAM
+      ? frame.args[0] === item.args[0] && frame.args[1] === item.args[1]
+      : item.cmd === SLOOP_CMD.TRACK_MIX || item.cmd === SLOOP_CMD.TRACK_DUMP || item.cmd === SLOOP_CMD.DRUM_STEP
+        ? frame.args[0] === item.args[0] : true;
+    if (matches) this.finish(frame.args);
+  }
+  finish(value, error) { const item = this.pending; if (!item) return; window.clearTimeout(item.timer); this.pending = null; error ? item.reject(error) : item.resolve(value); this.pump(); }
+  close() { this.closed = true; const all = this.pending ? [this.pending, ...this.queue] : this.queue; this.pending = null; this.queue = []; all.forEach(item => { window.clearTimeout(item.timer); item.reject(new Error('SysEx closed')); }); }
+}
+
+function parseInfo(args) { let index = 0; const readByte = () => args[index++]; const readString = () => { let value = ''; while (index < args.length && args[index]) value += String.fromCharCode(args[index++]); index++; return value; }; const info = { version: readString(), nengines: readByte(), pcount: readByte(), gcount: readByte(), nstep: readByte(), pe0: readByte(), engines: [] }; for (let i = 0; i < info.nengines; i += 1) info.engines.push(readString()); info.ntrk = index < args.length ? readByte() : 0; info.proto = index < args.length ? readByte() : 0; return info; }
+function parseTrack(args) { let index = 0; const byte = () => args[index++]; const value = () => v14dec(byte(), byte()); const selected = byte(); const count = byte(); const tracks = Array.from({ length: count }, () => ({ engine: byte(), preset: byte(), level: value(), mute: !!byte(), armed: !!byte() })); return { selected, tracks, solo: index < args.length ? byte() : 0 }; }
+function parseTrackDump(args, info) { let index = 0; const byte = () => args[index++]; const value = () => v14dec(byte(), byte()); return { track: byte(), engine: byte(), preset: byte(), params: Array.from({ length: info.pcount }, value) }; }
+function parseTrackStep(args) { let index = 0; const byte = () => args[index++]; const step = { track: byte(), index: byte(), n: byte(), notes: [byte(), byte(), byte(), byte()], time: byte(), flags: byte(), vel: byte() }; if (index + 2 < args.length) { const lo = byte(); const hi = byte(); step.lvl = lo | ((hi & 1) << 7); step.rat = byte() | (((hi >> 1) & 1) << 7); } return step; }
+function parseDrumStep(args) { let index = 0; const byte = () => args[index++]; const on = byte() | (byte() << 7) | ((byte() & 3) << 14); let level = 0; let ratchet = 0; for (let i = 0; i < 5; i += 1) level += byte() * 2 ** (7 * i); for (let i = 0; i < 5; i += 1) ratchet += byte() * 2 ** (7 * i); return { on, level, ratchet }; }
+function parseDesc(args) { let index = 0; const byte = () => args[index++]; const value = () => v14dec(byte(), byte()); const string = () => { let result = ''; while (index < args.length && args[index]) result += String.fromCharCode(args[index++]); index++; return result; }; return { scope: byte(), id: byte(), fmt: byte(), min: value(), max: value(), def: value(), label: string(), unit: string() }; }
+function sloopRequest(cmd, args = []) { if (!state.sloop.link) return Promise.reject(new Error('FM-1 non sincronizzato')); return state.sloop.link.request(cmd, args); }
+
+function renderDeviceState() {
+  const track = state.sloop.tracks[state.selectedTrack];
+  const dump = state.sloop.dumps[state.selectedTrack];
+  if (!track) { deviceState.textContent = 'Non sincronizzato'; deviceVersion.textContent = 'Collega FM-1 e leggi lo stato reale'; deviceParams.replaceChildren(); return; }
+  deviceState.textContent = `Traccia ${state.selectedTrack + 1} · ${track.mute ? 'MUTE' : 'attiva'} · livello ${track.level}`;
+  deviceVersion.textContent = `Sloop ${state.sloop.info?.version || 'FM-1'} · protocollo v${state.sloop.info?.proto || 0} · ${state.sloop.info?.engines?.[dump?.engine] || `engine ${dump?.engine ?? '-'}`}`;
+  devicePreset.value = dump?.preset ?? track.preset ?? 0;
+  deviceLevel.value = track.level ?? 0;
+  deviceLevelValue.textContent = track.level ?? 0;
+  deviceMute.checked = !!track.mute;
+  deviceParams.replaceChildren();
+  if (!dump?.params?.length || state.selectedTrack === 3) return;
+  const heading = document.createElement('h3'); heading.textContent = `Parametri Sloop · ${trackNames[state.selectedTrack]}`; deviceParams.appendChild(heading);
+  const grid = document.createElement('div'); grid.className = 'param-grid';
+  dump.params.slice(0, 24).forEach((value, id) => {
+    const desc = state.sloop.params[id] || { label: `PARAM ${id}`, min: -8192, max: 8191, unit: '' };
+    const label = document.createElement('span'); label.innerHTML = `<span>${desc.label || `PARAM ${id}`}</span><output>${value}${desc.unit ? ` ${desc.unit}` : ''}</output>`;
+    const input = document.createElement('input'); input.type = 'range'; input.min = desc.min ?? -8192; input.max = desc.max ?? 8191; input.value = value; input.dataset.param = id; input.addEventListener('change', async () => { try { await sloopRequest(SLOOP_CMD.TRACK_PARAM, [state.selectedTrack, id, ...v14enc(input.value)]); dump.params[id] = Number(input.value); renderDeviceState(); midiStatus.textContent = `Sloop: parametro ${desc.label || id} scritto`; } catch (error) { midiStatus.textContent = error.message; } });
+    const card = document.createElement('label'); card.className = 'param-control'; card.append(label, input); grid.appendChild(card);
+  });
+  deviceParams.appendChild(grid);
+}
+
+async function syncDevice() {
+  if (!state.output) { midiStatus.textContent = 'Seleziona una porta MIDI FM-1'; return; }
+  if (!state.sloop.link) setupSloopLink();
+  if (!state.sloop.link || state.sloop.syncing) return;
+  state.sloop.syncing = true; deviceState.textContent = 'Lettura SysEx in corso…';
+  try {
+    state.sloop.info = parseInfo(await sloopRequest(SLOOP_CMD.INFO));
+    const trackInfo = parseTrack(await sloopRequest(SLOOP_CMD.TRACK)); state.sloop.tracks = trackInfo.tracks;
+    state.sloop.dumps = []; state.sloop.params = [];
+    for (let track = 0; track < Math.min(4, trackInfo.tracks.length); track += 1) {
+      state.sloop.dumps[track] = parseTrackDump(await sloopRequest(SLOOP_CMD.TRACK_DUMP, [track]), state.sloop.info);
+      const mix = await sloopRequest(SLOOP_CMD.TRACK_MIX, [track]); state.sloop.tracks[track].level = v14dec(mix[1], mix[2]); state.sloop.tracks[track].mute = !!mix[3];
+      if (track < 3) {
+        for (let step = 0; step < stepCount; step += 1) { const reply = parseTrackStep(await sloopRequest(SLOOP_CMD.TRACK_STEP, [track, step])); state.synthSteps[track][step] = { notes: reply.notes.slice(0, reply.n).filter(Boolean), time: reply.time, flags: reply.flags, vel: reply.vel, lvl: reply.lvl, rat: reply.rat }; }
+      } else {
+        for (let step = 0; step < stepCount; step += 1) { const reply = parseDrumStep(await sloopRequest(SLOOP_CMD.DRUM_STEP, [step])); for (let lane = 0; lane < drumLanes.length; lane += 1) state.drumSteps[step][lane] = !!((reply.on >> lane) & 1); }
+      }
+    }
+    for (let id = 0; id < Math.min(24, state.sloop.info.pcount); id += 1) { try { state.sloop.params[id] = parseDesc(await sloopRequest(SLOOP_CMD.DESC, [0, id])); } catch { state.sloop.params[id] = { label: `PARAM ${id}`, min: -8192, max: 8191, unit: '' }; } }
+    syncLegacyPattern(); saveCurrentScene(); renderTrackBank(); renderGrid(); renderDeviceState(); midiStatus.textContent = `Sloop sincronizzato · ${state.sloop.info.version}`;
+  } catch (error) { deviceState.textContent = 'Lettura fallita'; midiStatus.textContent = error.message; }
+  finally { state.sloop.syncing = false; }
+}
+
+async function writeDeviceState() {
+  if (!state.sloop.link) { midiStatus.textContent = 'Prima leggi lo stato del FM-1'; return; }
+  const track = state.selectedTrack; const level = Number(deviceLevel.value); const preset = Math.max(0, Math.min(127, Number(devicePreset.value) || 0));
+  try { await sloopRequest(SLOOP_CMD.TRACK_MIX, [track, ...v14enc(level), deviceMute.checked ? 1 : 0]); state.sloop.tracks[track].level = level; state.sloop.tracks[track].mute = deviceMute.checked; const dump = state.sloop.dumps[track]; if (dump && dump.preset !== preset) { await sloopRequest(SLOOP_CMD.TRACK, [track]); await sloopRequest(SLOOP_CMD.PRESET, [dump.engine, preset]); dump.preset = preset; } renderTrackBank(); renderDeviceState(); midiStatus.textContent = `Sloop: mix e preset traccia ${track + 1} scritto`; } catch (error) { midiStatus.textContent = error.message; }
+}
+
+async function writeDeviceStep(track, step) {
+  if (!state.sloop.link) return;
+  try {
+    if (track === 3) { const data = state.drumSteps[step]; let on = 0; data.forEach((active, lane) => { if (active) on |= 1 << lane; }); const bytes = [step, on & 0x7f, (on >> 7) & 0x7f, (on >> 14) & 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]; await sloopRequest(SLOOP_CMD.DRUM_STEP, bytes); return; }
+    const data = state.synthSteps[track][step]; const notes = [0, 1, 2, 3].map(index => data.notes[index] || 0); await sloopRequest(SLOOP_CMD.TRACK_STEP, [track, step, data.notes.length, ...notes, data.time, data.flags, data.vel]);
+  } catch (error) { midiStatus.textContent = `SysEx step: ${error.message}`; }
+}
+
+function setupSloopLink() {
+  if (!state.output || !state.midiAccess) return;
+  const input = state.inputs.find(candidate => candidate.name === state.output.name) || state.inputs[0];
+  if (!input) { midiStatus.textContent = 'Nessun ingresso MIDI associato al FM-1'; return; }
+  if (state.sloop.link) state.sloop.link.close();
+  state.sloop.input = input; state.sloop.link = new SloopLink(state.output); input.onmidimessage = handleIncomingMidi;
+  if (input.open) input.open().catch(() => {});
 }
 
 function noteName(note) {
@@ -204,7 +325,7 @@ function renderStepEditor() {
       if (notes.value.trim() && !parsed.length) { notes.classList.add('invalid'); return; }
       notes.classList.remove('invalid');
       state.synthSteps[state.selectedTrack][index] = { notes: parsed, time: parsed.length && time.value === '2' ? 0 : Number(time.value), flags: (acc.checked ? 1 : 0) | (slide.checked ? 2 : 0), vel: Math.max(0, Math.min(127, Number(vel.value) || 0)) };
-      saveCurrentScene(); renderGrid();
+      saveCurrentScene(); renderGrid(); writeDeviceStep(state.selectedTrack, index);
     };
     [notes, time, acc, slide, vel].forEach(control => control.addEventListener('change', write));
     body.appendChild(row);
@@ -298,7 +419,7 @@ function renderGrid() {
         button.setAttribute('aria-pressed', String(state.drumSteps[step][lane]));
         button.addEventListener('click', () => {
           state.drumSteps[step][lane] = !state.drumSteps[step][lane];
-          saveCurrentScene(); renderGrid();
+          saveCurrentScene(); renderGrid(); writeDeviceStep(3, step);
         });
         grid.appendChild(button);
       }
@@ -329,7 +450,7 @@ function renderGrid() {
         const current = state.synthSteps[state.selectedTrack][step];
         if (current.notes.length) state.synthSteps[state.selectedTrack][step] = blankSynthStep();
         else state.synthSteps[state.selectedTrack][step] = { notes: [trackNotes[state.selectedTrack]], time: 0, flags: 0, vel: 100 };
-        saveCurrentScene(); renderGrid(); renderStepEditor();
+        saveCurrentScene(); renderGrid(); renderStepEditor(); writeDeviceStep(state.selectedTrack, step);
       });
       grid.appendChild(button);
     });
@@ -358,6 +479,7 @@ function noteOnMessage(data) {
 
 function handleIncomingMidi(event) {
   const data = [...event.data];
+  if (state.sloop.link) state.sloop.link.receive(data);
   if (!noteOnMessage(data) || !state.recording) return;
   const note = data[1];
   const velocity = data[2];
@@ -586,9 +708,10 @@ async function connectMidi() {
     return;
   }
   try {
-    state.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    state.midiAccess = await navigator.requestMIDIAccess({ sysex: true });
     state.midiAccess.onstatechange = refreshMidiPorts;
     refreshMidiPorts();
+    setupSloopLink();
   } catch (error) {
     midiStatus.textContent = `Accesso MIDI negato: ${error.message}`;
   }
@@ -718,7 +841,10 @@ document.getElementById('save').addEventListener('click', savePattern);
 document.getElementById('export').addEventListener('click', exportPattern);
 document.getElementById('import-midi').addEventListener('click', () => document.getElementById('midi-file').click());
 document.getElementById('midi-file').addEventListener('change', event => { if (event.target.files[0]) importMidiFile(event.target.files[0]); });
-outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; });
+outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); });
+document.getElementById('sync-device').addEventListener('click', syncDevice);
+document.getElementById('write-device').addEventListener('click', writeDeviceState);
+deviceLevel.addEventListener('input', () => { deviceLevelValue.textContent = deviceLevel.value; });
 bpmInput.addEventListener('change', () => { if (state.playing) { stop(); start(); } });
 noteChannelSelect.addEventListener('change', () => { state.noteChannel = Number(noteChannelSelect.value); });
 fxChannelSelect.addEventListener('change', () => { state.fxChannel = Number(fxChannelSelect.value); });
@@ -741,3 +867,4 @@ renderSongChain();
 renderTrackBank();
 renderMacros();
 renderGrid();
+renderDeviceState();
