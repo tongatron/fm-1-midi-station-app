@@ -1,4 +1,4 @@
-:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --panel-2:#1d2430; --line:#30363d; --text:#f0f6fc; --muted:#8b949e; --accent:#a371f7; --accent-soft:#39275b; --green:#3fb950; --yellow:#d29922; }
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --panel-2:#21262d; --line:#30363d; --text:#f0f6fc; --muted:#8b949e; --accent:#58a6ff; --accent-soft:#1f3b5b; --green:#3fb950; --yellow:#d29922; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 button, input, select { font:inherit; }
@@ -19,7 +19,7 @@ h2 { margin:4px 0 0; font-size:24px; letter-spacing:-.03em; }
 .status-dot.connected { background:var(--green); }
 .button { min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:7px; color:var(--text); background:var(--panel-2); font-weight:700; }
 .button:hover { border-color:var(--accent); }
-.button.primary { border-color:transparent; color:#160d25; background:var(--accent); }
+.button.primary { border-color:#2ea043; color:#fff; background:#238636; }
 .panel { border:1px solid var(--line); border-radius:10px; background:var(--panel); }
 .transport { display:flex; align-items:center; gap:12px; padding:14px; }
 .transport-actions { display:flex; gap:8px; }
