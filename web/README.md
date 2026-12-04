@@ -1,13 +1,14 @@
 # FM-1 MIDI Station Web
 
-Controller browser per il firmware Sloop: sequencer a 4 tracce e 16 step, Web MIDI via USB/cavo o BLE, MIDI Clock, transport, 24 FX CC FM-1, importazione MIDI, salvataggio locale ed esportazione JSON.
+Companion browser per Sloop: sequencer a 4 tracce e 16 step, scene bank e song chain, Web MIDI via USB/cavo o BLE, MIDI Clock, transport, macro performative per i CC FX di FM-1, registrazione live, importazione MIDI, salvataggio locale ed esportazione JSON.
 
 ## Direzione tecnica
 
 - interfaccia sequencer condivisa con la versione macOS;
 - Web MIDI per Chrome, Edge e Firefox in contesto HTTPS, con rilevamento delle porte USB/cavo e BLE;
-- integrazione Sloop con canale note, canale FX, MIDI Clock Start/Stop, All Notes Off e CC 0–23;
+- integrazione Sloop con canale note, canale FX, MIDI Clock Start/Stop, All Notes Off e macro sui CC 0–23;
 - Live Rec dagli ingressi MIDI con modalità Step Rec o Live Rec, overdub e quantizzazione 1/16, 1/8, 1/4 o libera;
+- quattro scene con pattern e macro indipendenti, più una song chain di otto slot;
 - importazione ed esportazione di file MIDI nel browser;
 - salvataggio locale dei progetti;
 - fallback informativo per browser senza Web MIDI;

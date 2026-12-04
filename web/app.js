@@ -10,9 +10,25 @@ const sloopFx = [
   ['Chorus', 16, true, 1], ['Chorus freq', 17, false, 100], ['Chorus depth', 18, false, 100], ['Chorus mix', 19, false, 100],
   ['Phaser', 20, true, 1], ['Phaser freq', 21, false, 100], ['Phaser depth', 22, false, 100], ['Phaser mix', 23, false, 100],
 ];
+const performanceMacros = [
+  ['SPACE', [[7, 100], [6, 82], [11, 72], [19, 62]]],
+  ['DARK', [[2, 35], [3, 70], [7, 28]]],
+  ['DRIVE', [[12, 1], [13, 88], [14, 72], [15, 82]]],
+  ['WIDE', [[17, 74], [18, 82], [19, 76], [7, 58]]],
+  ['MOTION', [[9, 70], [10, 78], [11, 66], [21, 64], [22, 72], [23, 58]]],
+  ['AIR', [[2, 92], [3, 18], [17, 66], [19, 48]]],
+  ['PUNCH', [[2, 74], [3, 46], [12, 1], [13, 56], [15, 74]]],
+  ['CLEAN', [[0, 0], [4, 0], [8, 0], [12, 0], [16, 0], [20, 0]]],
+];
+const blankPattern = () => trackNames.map(() => Array(stepCount).fill(false));
+const blankMacros = () => Object.fromEntries(performanceMacros.map(([name]) => [name, 0]));
 
 const state = {
-  pattern: trackNames.map(() => Array(stepCount).fill(false)),
+  pattern: blankPattern(),
+  scenes: Array.from({ length: 4 }, (_, index) => ({ name: `SCENE ${String.fromCharCode(65 + index)}`, pattern: blankPattern(), macroValues: blankMacros() })),
+  currentScene: 0,
+  song: [0],
+  songPosition: 0,
   midiAccess: null,
   outputs: [],
   inputs: [],
@@ -24,6 +40,7 @@ const state = {
   noteChannel: 1,
   fxChannel: 1,
   fxValues: Object.fromEntries(sloopFx.map(([, cc]) => [cc, 0])),
+  macroValues: Object.fromEntries(performanceMacros.map(([name]) => [name, 0])),
   recording: false,
   recordMode: 'step',
   recordTrack: 0,
@@ -49,6 +66,74 @@ const recordTrackSelect = document.getElementById('record-track');
 const quantizeSelect = document.getElementById('quantize');
 const overdubInput = document.getElementById('overdub');
 const recordStatus = document.getElementById('record-status');
+const sceneBank = document.getElementById('scene-bank');
+const sceneNameInput = document.getElementById('scene-name');
+const songChain = document.getElementById('song-chain');
+
+function clonePattern(pattern) {
+  return pattern.map(track => [...track]);
+}
+
+function saveCurrentScene() {
+  const scene = state.scenes[state.currentScene];
+  scene.pattern = clonePattern(state.pattern);
+  scene.macroValues = { ...state.macroValues };
+  scene.name = sceneNameInput.value.trim() || `SCENE ${String.fromCharCode(65 + state.currentScene)}`;
+}
+
+function renderSceneBank() {
+  sceneBank.replaceChildren();
+  state.scenes.forEach((scene, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `scene-button${index === state.currentScene ? ' active' : ''}`;
+    button.textContent = scene.name;
+    button.setAttribute('aria-pressed', String(index === state.currentScene));
+    button.addEventListener('click', () => switchScene(index));
+    sceneBank.appendChild(button);
+  });
+  sceneNameInput.value = state.scenes[state.currentScene].name;
+}
+
+function switchScene(index) {
+  if (!state.scenes[index] || index === state.currentScene) return;
+  saveCurrentScene();
+  state.currentScene = index;
+  state.pattern = clonePattern(state.scenes[index].pattern);
+  state.macroValues = { ...blankMacros(), ...state.scenes[index].macroValues };
+  renderSceneBank();
+  renderMacros();
+  renderGrid();
+}
+
+function renderSongChain() {
+  songChain.replaceChildren();
+  for (let slot = 0; slot < 8; slot += 1) {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `Song slot ${slot + 1}`);
+    for (let value = -1; value < state.scenes.length; value += 1) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value < 0 ? '—' : `${slot + 1}. ${state.scenes[value].name}`;
+      option.selected = (state.song[slot] ?? -1) === value;
+      select.appendChild(option);
+    }
+    select.addEventListener('change', () => {
+      const next = [...state.song];
+      if (Number(select.value) < 0) next[slot] = undefined;
+      else next[slot] = Number(select.value);
+      state.song = next;
+    });
+    songChain.appendChild(select);
+  }
+}
+
+function advanceSong() {
+  const sequence = state.song.filter(scene => Number.isInteger(scene) && scene >= 0);
+  if (!sequence.length) return;
+  state.songPosition = (state.songPosition + 1) % sequence.length;
+  switchScene(sequence[state.songPosition]);
+}
 
 function renderGrid() {
   grid.replaceChildren();
@@ -69,6 +154,7 @@ function renderGrid() {
       button.setAttribute('aria-pressed', String(state.pattern[track][step]));
       button.addEventListener('click', () => {
         state.pattern[track][step] = !state.pattern[track][step];
+        saveCurrentScene();
         renderGrid();
       });
       grid.appendChild(button);
@@ -103,6 +189,7 @@ function handleIncomingMidi(event) {
   if (state.recordMode === 'step') {
     state.pattern[state.recordTrack][state.recordStep] = true;
     state.recordStep = (state.recordStep + 1) % stepCount;
+    saveCurrentScene();
     renderGrid();
     setRecordStatus(`Registrata nota ${note} · step ${state.recordStep || stepCount}`);
     return;
@@ -131,6 +218,7 @@ function stopRecording() {
       state.pattern[state.recordTrack][step] = true;
     });
     renderGrid();
+    saveCurrentScene();
     setRecordStatus(`${state.recordedEvents.length} note registrate e quantizzate`);
   } else if (state.recordMode === 'live') {
     setRecordStatus('Nessuna nota ricevuta durante la registrazione');
@@ -185,40 +273,36 @@ function sendFXCC(cc, value) {
   send([0xb0 | midiChannel(state.fxChannel), cc, Math.max(0, Math.min(127, Number(value)))]);
 }
 
-function renderFX() {
+function sendMacro(name, amount) {
+  const macro = performanceMacros.find(([macroName]) => macroName === name);
+  if (!macro) return;
+  const normalized = Math.max(0, Math.min(1, Number(amount) / 100));
+  state.macroValues[name] = Number(amount);
+  macro[1].forEach(([cc, target]) => sendFXCC(cc, Math.round(target * normalized)));
+}
+
+function renderMacros() {
   fxGrid.replaceChildren();
-  sloopFx.forEach(([name, cc, isSwitch, maximum]) => {
+  performanceMacros.forEach(([name]) => {
     const card = document.createElement('div');
-    card.className = 'fx-card';
+    card.className = 'macro-card';
     const heading = document.createElement('h3');
     heading.textContent = name;
     const meta = document.createElement('div');
     meta.className = 'fx-meta';
-    meta.innerHTML = `<span>CC ${cc}</span><output>${state.fxValues[cc]}</output>`;
+    meta.innerHTML = `<span>performance macro</span><output>${state.macroValues[name]}</output>`;
     const control = document.createElement('input');
-    control.type = isSwitch ? 'checkbox' : 'range';
-    control.max = maximum;
-    control.value = state.fxValues[cc];
-    control.checked = isSwitch && state.fxValues[cc] > 0;
-    control.setAttribute('aria-label', `${name}, CC ${cc}`);
-    if (!isSwitch) {
-      control.min = 0;
-      control.step = 1;
-    }
+    control.type = 'range';
+    control.min = 0;
+    control.max = 100;
+    control.value = state.macroValues[name];
+    control.setAttribute('aria-label', `${name}, performance macro`);
     control.addEventListener('input', () => {
-      const value = isSwitch ? (control.checked ? 1 : 0) : Number(control.value);
-      state.fxValues[cc] = value;
-      meta.querySelector('output').textContent = value;
-      sendFXCC(cc, value);
+      meta.querySelector('output').textContent = control.value;
+      sendMacro(name, control.value);
+      saveCurrentScene();
     });
-    if (isSwitch) {
-      const toggle = document.createElement('label');
-      toggle.className = 'fx-toggle';
-      toggle.append(meta, control);
-      card.append(heading, toggle);
-    } else {
-      card.append(heading, meta, control);
-    }
+    card.append(heading, meta, control);
     fxGrid.appendChild(card);
   });
 }
@@ -239,10 +323,14 @@ function tick() {
   });
   highlightStep();
   state.step = (state.step + 1) % stepCount;
+  if (state.step === 0) advanceSong();
 }
 
 function start() {
   if (state.playing) return;
+  const sequence = state.song.filter(scene => Number.isInteger(scene) && scene >= 0);
+  const currentPosition = sequence.indexOf(state.currentScene);
+  state.songPosition = currentPosition >= 0 ? currentPosition : 0;
   state.playing = true;
   const interval = () => Math.max(50, 60000 / Number(bpmInput.value || 120) / 4);
   const clockInterval = () => Math.max(5, 60000 / Number(bpmInput.value || 120) / 24);
@@ -311,7 +399,8 @@ async function connectMidi() {
 }
 
 function savePattern() {
-  localStorage.setItem(storageKey, JSON.stringify({ pattern: state.pattern, bpm: bpmInput.value, noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues }));
+  saveCurrentScene();
+  localStorage.setItem(storageKey, JSON.stringify({ pattern: state.pattern, scenes: state.scenes, currentScene: state.currentScene, song: state.song, bpm: bpmInput.value, noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues }));
   midiStatus.textContent = 'Pattern salvato nel browser';
 }
 
@@ -324,11 +413,22 @@ function loadPattern() {
     if (saved.noteChannel) state.noteChannel = Number(saved.noteChannel);
     if (saved.fxChannel) state.fxChannel = Number(saved.fxChannel);
     if (saved.fxValues) state.fxValues = { ...state.fxValues, ...saved.fxValues };
+    if (saved.macroValues) state.macroValues = { ...state.macroValues, ...saved.macroValues };
+    if (Array.isArray(saved.scenes) && saved.scenes.length === 4) state.scenes = saved.scenes;
+    else {
+      state.scenes[0].pattern = clonePattern(state.pattern);
+      state.scenes[0].macroValues = { ...state.macroValues };
+    }
+    if (Number.isInteger(saved.currentScene) && saved.currentScene >= 0 && saved.currentScene < state.scenes.length) state.currentScene = saved.currentScene;
+    if (Array.isArray(saved.song)) state.song = saved.song;
+    state.pattern = clonePattern(state.scenes[state.currentScene].pattern);
+    state.macroValues = { ...blankMacros(), ...state.scenes[state.currentScene].macroValues };
   } catch { /* Ignora dati locali corrotti e riparti da un pattern vuoto. */ }
 }
 
 function exportPattern() {
-  const blob = new Blob([JSON.stringify({ name: 'FM-1 groove', firmware: 'Sloop', bpm: Number(bpmInput.value), noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues, pattern: state.pattern }, null, 2)], { type: 'application/json' });
+  saveCurrentScene();
+  const blob = new Blob([JSON.stringify({ name: 'FM-1 groove', companion: 'FM-1 MIDI Station', firmware: 'Sloop', bpm: Number(bpmInput.value), noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues, pattern: state.pattern, scenes: state.scenes, song: state.song }, null, 2)], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = 'fm-1-midi-station-pattern.json';
@@ -397,6 +497,7 @@ function parseMidiFile(buffer) {
 async function importMidiFile(file) {
   try {
     state.pattern = parseMidiFile(await file.arrayBuffer());
+    saveCurrentScene();
     renderGrid();
     midiStatus.textContent = `Importato: ${file.name}`;
   } catch (error) {
@@ -407,7 +508,7 @@ async function importMidiFile(file) {
 document.getElementById('connect-midi').addEventListener('click', connectMidi);
 document.getElementById('play').addEventListener('click', start);
 document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); });
-document.getElementById('clear').addEventListener('click', () => { stop(); state.pattern = trackNames.map(() => Array(stepCount).fill(false)); renderGrid(); });
+document.getElementById('clear').addEventListener('click', () => { stop(); state.pattern = blankPattern(); saveCurrentScene(); renderGrid(); });
 document.getElementById('save').addEventListener('click', savePattern);
 document.getElementById('export').addEventListener('click', exportPattern);
 document.getElementById('import-midi').addEventListener('click', () => document.getElementById('midi-file').click());
@@ -425,9 +526,12 @@ recordModeSelect.addEventListener('change', () => { state.recordMode = recordMod
 recordTrackSelect.addEventListener('change', () => { state.recordTrack = Number(recordTrackSelect.value); });
 quantizeSelect.addEventListener('change', () => { state.quantize = Number(quantizeSelect.value); });
 overdubInput.addEventListener('change', () => { state.overdub = overdubInput.checked; });
+sceneNameInput.addEventListener('change', () => { saveCurrentScene(); renderSceneBank(); renderSongChain(); });
 
 loadPattern();
 renderChannelSelect(noteChannelSelect, state.noteChannel);
 renderChannelSelect(fxChannelSelect, state.fxChannel);
-renderFX();
+renderSceneBank();
+renderSongChain();
+renderMacros();
 renderGrid();

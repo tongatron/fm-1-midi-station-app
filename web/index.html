@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=live-rec-1">
+  <link rel="stylesheet" href="styles.css?v=companion-scenes-1">
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,7 @@
       <div>
         <p class="eyebrow">Browser sequencer</p>
         <h1>Costruisci un groove.</h1>
-        <p class="intro">Sequencer browser per suonare FM-1 e controllare il firmware Sloop in tempo reale.</p>
+        <p class="intro">Sequencer e performance companion per suonare FM-1 e portare i suoni creati in Sloop sul palco.</p>
       </div>
       <div class="connection-card">
         <span class="status-dot" id="status-dot"></span>
@@ -38,6 +38,16 @@
       <label class="control">FX CH <select id="fx-channel"></select></label>
       <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
       <span class="step-readout" id="step-readout">Step 1 / 16</span>
+    </section>
+
+    <section class="panel scene-panel" aria-labelledby="scene-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Scene bank</p><h2 id="scene-title">Cambia parte senza fermarti</h2></div>
+        <label class="control scene-name-control">Nome <input id="scene-name" value="SCENE A" maxlength="18"></label>
+      </div>
+      <div class="scene-bank" id="scene-bank" aria-label="Scene"></div>
+      <div class="song-row"><span class="song-label">SONG CHAIN</span><div class="song-chain" id="song-chain" aria-label="Song chain"></div></div>
+      <p class="hint">Ogni scena conserva pattern e macro. La song chain passa alla scena successiva alla fine dei 16 step.</p>
     </section>
 
     <section class="panel record-panel" aria-labelledby="record-title">
@@ -69,19 +79,19 @@
 
     <section class="panel sloop-panel" aria-labelledby="sloop-title">
       <div class="panel-heading">
-        <div><p class="eyebrow">Sloop firmware</p><h2 id="sloop-title">FM-1 FX control</h2></div>
-        <div class="panel-actions"><button class="button" id="panic" type="button">All Notes Off</button></div>
+        <div><p class="eyebrow">Performance layer</p><h2 id="sloop-title">Sound macros</h2></div>
+        <div class="panel-actions"><a class="button" href="https://isod89.github.io/sloop-fm1/webapp/editor/#library" target="_blank" rel="noreferrer">Apri Sloop</a><button class="button" id="panic" type="button">All Notes Off</button></div>
       </div>
-      <p class="section-intro">I controlli inviano i CC documentati dal firmware Sloop sul canale FX selezionato. Le modifiche vengono inviate subito alla macchina.</p>
+      <p class="section-intro">Sloop resta l’editor dei suoni. Qui puoi trasformare più parametri in gesti musicali: le macro inviano i CC del firmware in tempo reale sul canale FX selezionato.</p>
       <div class="fx-grid" id="fx-grid"></div>
     </section>
 
     <section class="info-grid">
       <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>USB/cavo e BLE</h2><p>Il browser cerca le porte MIDI disponibili, sia da USB/cavo sia da Bluetooth MIDI. Nessun dato viene inviato a un server.</p></article>
       <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
-      <article class="panel info-card"><p class="eyebrow">SLOOP</p><h2>Firmware aware</h2><p>Note, clock, transport e 24 FX CC seguono il protocollo usato dall’app macOS.</p></article>
+      <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=live-rec-1"></script>
+  <script src="app.js?v=companion-macros-1"></script>
 </body>
 </html>
