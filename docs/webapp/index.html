@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM-1 MIDI Station · Web app</title>
+  <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
+  <link rel="stylesheet" href="styles.css?v=companion-scenes-1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+    <span class="eyebrow">Sloop firmware · USB MIDI + BLE MIDI</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Browser sequencer</p>
+        <h1>Costruisci un groove.</h1>
+        <p class="intro">Sequencer e performance companion per suonare FM-1 e portare i suoni creati in Sloop sul palco.</p>
+      </div>
+      <div class="connection-card">
+        <span class="status-dot" id="status-dot"></span>
+        <div><strong id="midi-status">Sloop non connesso</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
+        <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
+      </div>
+    </section>
+
+    <section class="panel transport" aria-label="Trasporto">
+      <div class="transport-actions">
+        <button class="button primary" id="play" type="button">Play</button>
+        <button class="button" id="stop" type="button">Stop</button>
+        <button class="button" id="clear" type="button">Azzera</button>
+      </div>
+      <label class="control">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
+      <label class="control">Note CH <select id="note-channel"></select></label>
+      <label class="control">FX CH <select id="fx-channel"></select></label>
+      <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
+      <span class="step-readout" id="step-readout">Step 1 / 16</span>
+    </section>
+
+    <section class="panel scene-panel" aria-labelledby="scene-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Scene bank</p><h2 id="scene-title">Cambia parte senza fermarti</h2></div>
+        <label class="control scene-name-control">Nome <input id="scene-name" value="SCENE A" maxlength="18"></label>
+      </div>
+      <div class="scene-bank" id="scene-bank" aria-label="Scene"></div>
+      <div class="song-row"><span class="song-label">SONG CHAIN</span><div class="song-chain" id="song-chain" aria-label="Song chain"></div></div>
+      <p class="hint">Ogni scena conserva pattern e macro. La song chain passa alla scena successiva alla fine dei 16 step.</p>
+    </section>
+
+    <section class="panel record-panel" aria-labelledby="record-title">
+      <div class="record-heading">
+        <div><p class="eyebrow">Live record</p><h2 id="record-title">Registra dal MIDI</h2></div>
+        <button class="button record-button" id="record" type="button" aria-pressed="false">REC</button>
+      </div>
+      <div class="record-controls">
+        <label class="control">Modalità <select id="record-mode"><option value="step">Step Rec</option><option value="live">Live Rec</option></select></label>
+        <label class="control">Traccia <select id="record-track"><option value="0">KICK</option><option value="1">SNARE</option><option value="2">HAT</option><option value="3">BASS</option></select></label>
+        <label class="control">Quantize <select id="quantize"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="0">Off</option></select></label>
+        <label class="control checkbox-control"><input id="overdub" type="checkbox" checked> Overdub</label>
+        <span class="record-status" id="record-status">Pronto per registrare dall’ingresso MIDI.</span>
+      </div>
+      <p class="hint">Step Rec avanza una casella per nota. Live Rec conserva il timing e lo quantizza sulla griglia al termine.</p>
+    </section>
+
+    <section class="panel sequencer-panel" aria-labelledby="pattern-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Pattern 01</p><h2 id="pattern-title">FM-1 groove</h2></div>
+        <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
+      </div>
+      <div class="grid-wrap">
+        <div class="track-labels" aria-hidden="true"><span>TRACCIA</span><span>KICK</span><span>SNARE</span><span>HAT</span><span>BASS</span></div>
+        <div class="step-grid" id="step-grid" aria-label="Griglia sequencer"></div>
+      </div>
+      <p class="hint">Clicca gli step per attivarli. Le note seguono Note CH; il firmware Sloop riceve anche MIDI Clock e transport.</p>
+    </section>
+
+    <section class="panel sloop-panel" aria-labelledby="sloop-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Performance layer</p><h2 id="sloop-title">Sound macros</h2></div>
+        <div class="panel-actions"><a class="button" href="https://isod89.github.io/sloop-fm1/webapp/editor/#library" target="_blank" rel="noreferrer">Apri Sloop</a><button class="button" id="panic" type="button">All Notes Off</button></div>
+      </div>
+      <p class="section-intro">Sloop resta l’editor dei suoni. Qui puoi trasformare più parametri in gesti musicali: le macro inviano i CC del firmware in tempo reale sul canale FX selezionato.</p>
+      <div class="fx-grid" id="fx-grid"></div>
+    </section>
+
+    <section class="info-grid">
+      <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>USB/cavo e BLE</h2><p>Il browser cerca le porte MIDI disponibili, sia da USB/cavo sia da Bluetooth MIDI. Nessun dato viene inviato a un server.</p></article>
+      <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
+      <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
+    </section>
+  </main>
+  <script src="app.js?v=companion-macros-1"></script>
+</body>
+</html>
