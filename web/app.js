@@ -73,6 +73,9 @@ const state = {
   keyboardStep: 0,
   keyboardRec: false,
   activeKeyboardNotes: new Set(),
+  keyboardHeldInput: new Set(),
+  keyboardRecBuffer: new Set(),
+  keyboardRecVelocity: 100,
 };
 
 const grid = document.getElementById('step-grid');
@@ -383,7 +386,14 @@ function setSynthView(view) {
 }
 
 function toggleKeyboardRec() {
-  state.keyboardRec = !state.keyboardRec; keyboardRecButton.classList.toggle('recording', state.keyboardRec); keyboardRecButton.setAttribute('aria-pressed', String(state.keyboardRec)); keyboardRecButton.textContent = state.keyboardRec ? 'STOP REC' : 'REC tastiera'; midiStatus.textContent = state.keyboardRec ? 'REC tastiera attivo: suona una nota MIDI' : 'REC tastiera fermato';
+  state.keyboardRec = !state.keyboardRec; state.keyboardHeldInput.clear(); state.keyboardRecBuffer.clear(); keyboardRecButton.classList.toggle('recording', state.keyboardRec); keyboardRecButton.setAttribute('aria-pressed', String(state.keyboardRec)); keyboardRecButton.textContent = state.keyboardRec ? 'STOP REC' : 'REC tastiera'; midiStatus.textContent = state.keyboardRec ? 'REC tastiera attivo: suona note o accordi MIDI' : 'REC tastiera fermato';
+}
+
+function commitKeyboardChord() {
+  if (!state.keyboardRecBuffer.size || state.selectedTrack === 3) return;
+  const notes = [...state.keyboardRecBuffer].sort((a, b) => a - b).slice(0, 4);
+  state.synthSteps[state.selectedTrack][state.keyboardStep] = { notes, time: 0, flags: 0, vel: state.keyboardRecVelocity };
+  saveCurrentScene(); writeDeviceStep(state.selectedTrack, state.keyboardStep); state.keyboardStep = (state.keyboardStep + 1) % stepCount; state.keyboardRecBuffer.clear(); state.keyboardRecVelocity = 100; renderGrid(); midiStatus.textContent = `REC tastiera · ${notes.map(noteName).join(' ')} registrato`;
 }
 
 function renderSceneBank() {
@@ -543,13 +553,12 @@ function handleIncomingMidi(event) {
   const data = [...event.data];
   if (state.sloop.link) state.sloop.link.receive(data);
   if (noteOnMessage(data)) { state.activeKeyboardNotes.add(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
-  if (noteOffMessage(data)) { state.activeKeyboardNotes.delete(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
+  if (noteOffMessage(data)) { state.activeKeyboardNotes.delete(data[1]); state.keyboardHeldInput.delete(data[1]); if (state.keyboardRec && state.keyboardHeldInput.size === 0) commitKeyboardChord(); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
   if (!noteOnMessage(data)) return;
   const note = data[1];
   const velocity = data[2];
   if (state.keyboardRec && state.selectedTrack < 3) {
-    state.synthSteps[state.selectedTrack][state.keyboardStep] = { notes: [note], time: 0, flags: 0, vel: velocity };
-    saveCurrentScene(); writeDeviceStep(state.selectedTrack, state.keyboardStep); state.keyboardStep = (state.keyboardStep + 1) % stepCount; renderGrid(); midiStatus.textContent = `REC tastiera · ${noteName(note)} registrata`;
+    state.keyboardHeldInput.add(note); state.keyboardRecBuffer.add(note); state.keyboardRecVelocity = Math.max(state.keyboardRecVelocity, velocity);
     return;
   }
   if (!state.recording) return;
