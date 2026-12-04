@@ -5,6 +5,7 @@ const drumLanes = [[36, 'KICK'], [35, 'KICK 2'], [38, 'SNARE'], [39, 'CLAP'], [4
 const stepCount = 16;
 const SLOOP_HDR = [0x7d, 0x46, 0x4c];
 const SLOOP_CMD = { INFO: 1, DESC: 5, PRESET: 8, TRACK: 27, TRACK_MIX: 28, TRACK_DUMP: 29, TRACK_STEP: 30, TRACK_PARAM: 31, DRUM_STEP: 33 };
+const SLOOP_PORT = /fm-1|felucca|sloop|clipper|ota|composite|sinco|usb-midi/i;
 const v14enc = value => { const u = Math.max(-8192, Math.min(8191, Math.round(value))) + 8192; return [u & 0x7f, (u >> 7) & 0x7f]; };
 const v14dec = (lo, hi) => (lo | (hi << 7)) - 8192;
 const sloopFrame = (cmd, args = []) => [0xf0, ...SLOOP_HDR, cmd & 0x7f, ...args.map(value => value & 0x7f), 0xf7];
@@ -226,10 +227,14 @@ function renderDeviceState() {
 }
 
 async function syncDevice() {
-  if (!state.output) { midiStatus.textContent = 'Seleziona una porta MIDI FM-1'; return; }
+  const syncButton = document.getElementById('sync-device');
+  deviceState.textContent = 'Connessione SysEx…'; deviceVersion.textContent = 'Invio INFO al dispositivo';
+  if (!state.output) { deviceState.textContent = 'Nessuna uscita MIDI'; deviceVersion.textContent = 'Premi Connetti MIDI e seleziona FM-1'; midiStatus.textContent = 'Seleziona una porta MIDI FM-1'; return; }
   if (!state.sloop.link) setupSloopLink();
-  if (!state.sloop.link || state.sloop.syncing) return;
+  if (!state.sloop.link) { midiStatus.textContent = 'Ingresso MIDI/SysEx FM-1 non trovato'; return; }
+  if (state.sloop.syncing) return;
   state.sloop.syncing = true; deviceState.textContent = 'Lettura SysEx in corso…';
+  syncButton.disabled = true; syncButton.textContent = 'Lettura…';
   try {
     state.sloop.info = parseInfo(await sloopRequest(SLOOP_CMD.INFO));
     const trackInfo = parseTrack(await sloopRequest(SLOOP_CMD.TRACK)); state.sloop.tracks = trackInfo.tracks;
@@ -246,7 +251,7 @@ async function syncDevice() {
     for (let id = 0; id < Math.min(24, state.sloop.info.pcount); id += 1) { try { state.sloop.params[id] = parseDesc(await sloopRequest(SLOOP_CMD.DESC, [0, id])); } catch { state.sloop.params[id] = { label: `PARAM ${id}`, min: -8192, max: 8191, unit: '' }; } }
     syncLegacyPattern(); saveCurrentScene(); renderTrackBank(); renderGrid(); renderDeviceState(); midiStatus.textContent = `Sloop sincronizzato · ${state.sloop.info.version}`;
   } catch (error) { deviceState.textContent = 'Lettura fallita'; midiStatus.textContent = error.message; }
-  finally { state.sloop.syncing = false; }
+  finally { state.sloop.syncing = false; syncButton.disabled = false; syncButton.textContent = 'Leggi FM-1'; }
 }
 
 async function writeDeviceState() {
@@ -265,8 +270,10 @@ async function writeDeviceStep(track, step) {
 
 function setupSloopLink() {
   if (!state.output || !state.midiAccess) return;
-  const input = state.inputs.find(candidate => candidate.name === state.output.name) || state.inputs[0];
-  if (!input) { midiStatus.textContent = 'Nessun ingresso MIDI associato al FM-1'; return; }
+  const inputs = state.inputs.filter(input => input.state !== 'disconnected' && (SLOOP_PORT.test(input.name || '') || input.name === state.output.name));
+  const outputs = state.outputs.filter(output => output.state !== 'disconnected' && (SLOOP_PORT.test(output.name || '') || output === state.output));
+  const input = inputs.find(candidate => candidate.name === state.output.name) || (inputs.length === 1 ? inputs[0] : null);
+  if (!input || !outputs.includes(state.output)) { deviceState.textContent = 'MIDI FM-1 non identificato'; deviceVersion.textContent = 'Seleziona una porta Sloop/FM-1 con ingresso e uscita'; midiStatus.textContent = 'Nessun ingresso MIDI/SysEx associato al FM-1'; return; }
   if (state.sloop.link) state.sloop.link.close();
   state.sloop.input = input; state.sloop.link = new SloopLink(state.output); input.onmidimessage = handleIncomingMidi;
   if (input.open) input.open().catch(() => {});
