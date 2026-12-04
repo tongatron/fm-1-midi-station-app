@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=companion-scenes-1">
+  <link rel="stylesheet" href="styles.css?v=sloop-tracks-1">
 </head>
 <body>
   <header class="topbar">
@@ -57,7 +57,7 @@
       </div>
       <div class="record-controls">
         <label class="control">Modalità <select id="record-mode"><option value="step">Step Rec</option><option value="live">Live Rec</option></select></label>
-        <label class="control">Traccia <select id="record-track"><option value="0">KICK</option><option value="1">SNARE</option><option value="2">HAT</option><option value="3">BASS</option></select></label>
+        <label class="control">Traccia <select id="record-track"><option value="0">SYNTH 1</option><option value="1">SYNTH 2</option><option value="2">SYNTH 3</option><option value="3">DRUMS</option></select></label>
         <label class="control">Quantize <select id="quantize"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="0">Off</option></select></label>
         <label class="control checkbox-control"><input id="overdub" type="checkbox" checked> Overdub</label>
         <span class="record-status" id="record-status">Pronto per registrare dall’ingresso MIDI.</span>
@@ -67,14 +67,14 @@
 
     <section class="panel sequencer-panel" aria-labelledby="pattern-title">
       <div class="panel-heading">
-        <div><p class="eyebrow">Pattern 01</p><h2 id="pattern-title">FM-1 groove</h2></div>
+        <div><p class="eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
         <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
       </div>
-      <div class="grid-wrap">
-        <div class="track-labels" aria-hidden="true"><span>TRACCIA</span><span>KICK</span><span>SNARE</span><span>HAT</span><span>BASS</span></div>
-        <div class="step-grid" id="step-grid" aria-label="Griglia sequencer"></div>
-      </div>
-      <p class="hint">Clicca gli step per attivarli. Le note seguono Note CH; il firmware Sloop riceve anche MIDI Clock e transport.</p>
+      <div class="track-bank" id="track-bank" aria-label="Sloop tracks"></div>
+      <div class="sequence-context"><span class="eyebrow">Editing track</span><strong id="selected-track-label">1 · SYNTH 1 · SYNTH STEPS</strong></div>
+      <div class="grid-wrap"><div class="step-grid" id="step-grid" aria-label="Griglia sequencer Sloop"></div></div>
+      <div class="step-editor" id="step-editor"></div>
+      <p class="hint">SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
     </section>
 
     <section class="panel sloop-panel" aria-labelledby="sloop-title">
@@ -92,6 +92,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=companion-macros-1"></script>
+  <script src="app.js?v=sloop-tracks-1"></script>
 </body>
 </html>
