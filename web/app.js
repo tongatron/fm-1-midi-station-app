@@ -56,6 +56,7 @@ const state = {
   timer: null,
   clockTimer: null,
   noteChannel: 1,
+  trackChannels: [1, 2, 3, 10],
   fxChannel: 1,
   fxValues: Object.fromEntries(sloopFx.map(([, cc]) => [cc, 0])),
   macroValues: Object.fromEntries(performanceMacros.map(([name]) => [name, 0])),
@@ -151,7 +152,7 @@ function renderTrackBank() {
     button.className = `track-button track-${index}${index === state.selectedTrack ? ' active' : ''}`;
     const deviceTrack = state.sloop.tracks[index];
     const mix = deviceTrack ? ` · ${deviceTrack.level} ${deviceTrack.mute ? 'MUTE' : ''}` : '';
-    button.innerHTML = `<span class="track-number">${index + 1}</span><span><strong>${name}</strong><small>${index === 3 ? '16 drum lane' : 'poly synth'}${mix}</small></span>`;
+    button.innerHTML = `<span class="track-number">${index + 1}</span><span><strong>${name}</strong><small>MIDI CH ${state.trackChannels[index]} · ${index === 3 ? '16 drum lane' : 'poly synth'}${mix}</small></span>`;
     button.setAttribute('aria-pressed', String(index === state.selectedTrack));
     button.addEventListener('click', () => selectTrack(index));
     trackBank.appendChild(button);
@@ -633,19 +634,21 @@ function connectionType(output) {
 }
 
 function tick() {
-  state.synthSteps.forEach(track => {
+  state.synthSteps.forEach((track, trackIndex) => {
     const step = track[state.step];
     if (!step || step.time !== 0 || !step.notes.length) return;
     step.notes.forEach(note => {
-      send([0x90 | midiChannel(state.noteChannel), note, step.vel]);
-      window.setTimeout(() => send([0x80 | midiChannel(state.noteChannel), note, 0]), 110);
+      const channel = midiChannel(state.trackChannels[trackIndex]);
+      send([0x90 | channel, note, step.vel]);
+      window.setTimeout(() => send([0x80 | channel, note, 0]), 110);
     });
   });
   state.drumSteps[state.step].forEach((on, lane) => {
     if (!on) return;
     const note = drumLanes[lane][0];
-    send([0x90 | midiChannel(state.noteChannel), note, 100]);
-    window.setTimeout(() => send([0x80 | midiChannel(state.noteChannel), note, 0]), 110);
+    const channel = midiChannel(state.trackChannels[3]);
+    send([0x90 | channel, note, 100]);
+    window.setTimeout(() => send([0x80 | channel, note, 0]), 110);
   });
   highlightStep();
   state.step = (state.step + 1) % stepCount;
@@ -675,7 +678,7 @@ function stop() {
   state.step = 0;
   highlightStep();
   send([0xfc]);
-  send([0xb0 | midiChannel(state.noteChannel), 123, 0]);
+  state.trackChannels.forEach(channel => send([0xb0 | midiChannel(channel), 123, 0]));
 }
 
 function updateOutputs() {
@@ -726,7 +729,7 @@ async function connectMidi() {
 
 function savePattern() {
   saveCurrentScene();
-  localStorage.setItem(storageKey, JSON.stringify({ pattern: state.pattern, scenes: state.scenes, currentScene: state.currentScene, song: state.song, bpm: bpmInput.value, noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues }));
+  localStorage.setItem(storageKey, JSON.stringify({ pattern: state.pattern, scenes: state.scenes, currentScene: state.currentScene, song: state.song, bpm: bpmInput.value, noteChannel: state.noteChannel, trackChannels: state.trackChannels, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues }));
   midiStatus.textContent = 'Pattern salvato nel browser';
 }
 
@@ -737,6 +740,7 @@ function loadPattern() {
     if (Array.isArray(saved.pattern) && saved.pattern.length === trackNames.length) state.pattern = saved.pattern;
     if (saved.bpm) bpmInput.value = saved.bpm;
     if (saved.noteChannel) state.noteChannel = Number(saved.noteChannel);
+    if (Array.isArray(saved.trackChannels) && saved.trackChannels.length === 4) state.trackChannels = saved.trackChannels.map(channel => Math.max(1, Math.min(16, Number(channel) || 1)));
     if (saved.fxChannel) state.fxChannel = Number(saved.fxChannel);
     if (saved.fxValues) state.fxValues = { ...state.fxValues, ...saved.fxValues };
     if (saved.macroValues) state.macroValues = { ...state.macroValues, ...saved.macroValues };
@@ -760,7 +764,7 @@ function loadPattern() {
 
 function exportPattern() {
   saveCurrentScene();
-  const blob = new Blob([JSON.stringify({ name: 'FM-1 groove', companion: 'FM-1 MIDI Station', firmware: 'Sloop', bpm: Number(bpmInput.value), noteChannel: state.noteChannel, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues, pattern: state.pattern, synthSteps: state.synthSteps, drumSteps: state.drumSteps, scenes: state.scenes, song: state.song }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ name: 'FM-1 groove', companion: 'FM-1 MIDI Station', firmware: 'Sloop', bpm: Number(bpmInput.value), noteChannel: state.noteChannel, trackChannels: state.trackChannels, fxChannel: state.fxChannel, fxValues: state.fxValues, macroValues: state.macroValues, pattern: state.pattern, synthSteps: state.synthSteps, drumSteps: state.drumSteps, scenes: state.scenes, song: state.song }, null, 2)], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = 'fm-1-midi-station-pattern.json';
