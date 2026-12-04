@@ -69,6 +69,10 @@ const state = {
   recordStep: 0,
   recordedEvents: [],
   sloop: { link: null, input: null, info: null, tracks: [], dumps: [], params: [], syncing: false },
+  synthView: 'grid',
+  keyboardStep: 0,
+  keyboardRec: false,
+  activeKeyboardNotes: new Set(),
 };
 
 const grid = document.getElementById('step-grid');
@@ -99,6 +103,12 @@ const deviceLevel = document.getElementById('device-level');
 const deviceLevelValue = document.getElementById('device-level-value');
 const deviceMute = document.getElementById('device-mute');
 const deviceParams = document.getElementById('device-params');
+const synthViewToolbar = document.getElementById('synth-view-toolbar');
+const keyboardEditor = document.getElementById('keyboard-editor');
+const piano = document.getElementById('piano');
+const keyboardStepBank = document.getElementById('keyboard-step-bank');
+const keyboardStepLabel = document.getElementById('keyboard-step-label');
+const keyboardRecButton = document.getElementById('keyboard-rec');
 
 function clonePattern(pattern) {
   return pattern.map(track => [...track]);
@@ -342,6 +352,40 @@ function renderStepEditor() {
   stepEditor.appendChild(table);
 }
 
+const pianoNotes = Array.from({ length: 37 }, (_, index) => 36 + index);
+const pianoBlack = new Set([1, 3, 6, 8, 10]);
+
+function renderSynthKeyboard() {
+  if (state.selectedTrack === 3) return;
+  keyboardStepBank.replaceChildren();
+  state.synthSteps[state.selectedTrack].forEach((step, index) => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = `keyboard-step${index === state.keyboardStep ? ' active' : ''}${step.notes.length ? ' filled' : ''}`; button.textContent = String(index + 1).padStart(2, '0'); button.setAttribute('aria-pressed', String(index === state.keyboardStep)); button.addEventListener('click', () => { state.keyboardStep = index; renderSynthKeyboard(); renderDeviceState(); }); keyboardStepBank.appendChild(button);
+  });
+  const step = state.synthSteps[state.selectedTrack][state.keyboardStep] || blankSynthStep();
+  keyboardStepLabel.textContent = `Step ${String(state.keyboardStep + 1).padStart(2, '0')} · ${step.notes.length ? step.notes.map(noteName).join(' ') : 'REST'}`;
+  piano.replaceChildren();
+  pianoNotes.forEach(note => {
+    const key = document.createElement('button'); key.type = 'button'; key.className = `piano-key${pianoBlack.has(note % 12) ? ' black' : ''}`; if (step.notes.includes(note)) key.classList.add('selected'); if (state.activeKeyboardNotes.has(note)) key.classList.add('playing'); key.dataset.note = note; key.textContent = noteName(note); key.setAttribute('aria-label', noteName(note)); key.addEventListener('pointerdown', event => { event.preventDefault(); key.setPointerCapture(event.pointerId); toggleKeyboardNote(note); }); piano.appendChild(key);
+  });
+}
+
+function toggleKeyboardNote(note) {
+  if (state.selectedTrack === 3) return;
+  const step = state.synthSteps[state.selectedTrack][state.keyboardStep]; const notes = [...step.notes]; const position = notes.indexOf(note);
+  if (position >= 0) notes.splice(position, 1); else if (notes.length < 4) notes.push(note); else { midiStatus.textContent = 'Uno step Sloop può contenere al massimo quattro note'; return; }
+  state.synthSteps[state.selectedTrack][state.keyboardStep] = { ...step, notes: notes.sort((a, b) => a - b), time: notes.length ? 0 : 2, vel: notes.length ? step.vel || 100 : 0 };
+  saveCurrentScene(); renderGrid(); writeDeviceStep(state.selectedTrack, state.keyboardStep);
+}
+
+function setSynthView(view) {
+  state.synthView = view;
+  document.getElementById('synth-grid-view').classList.toggle('active', view === 'grid'); document.getElementById('synth-keyboard-view').classList.toggle('active', view === 'keyboard'); renderGrid();
+}
+
+function toggleKeyboardRec() {
+  state.keyboardRec = !state.keyboardRec; keyboardRecButton.classList.toggle('recording', state.keyboardRec); keyboardRecButton.setAttribute('aria-pressed', String(state.keyboardRec)); keyboardRecButton.textContent = state.keyboardRec ? 'STOP REC' : 'REC tastiera'; midiStatus.textContent = state.keyboardRec ? 'REC tastiera attivo: suona una nota MIDI' : 'REC tastiera fermato';
+}
+
 function renderSceneBank() {
   sceneBank.replaceChildren();
   state.scenes.forEach((scene, index) => {
@@ -401,6 +445,12 @@ function advanceSong() {
 }
 
 function renderGrid() {
+  const synth = state.selectedTrack < 3;
+  synthViewToolbar.hidden = !synth;
+  keyboardEditor.hidden = !synth || state.synthView !== 'keyboard';
+  const gridWrap = document.querySelector('.grid-wrap');
+  if (synth && state.synthView === 'keyboard') { gridWrap.hidden = true; stepEditor.hidden = true; renderSynthKeyboard(); highlightStep(); return; }
+  gridWrap.hidden = false; stepEditor.hidden = false;
   grid.replaceChildren();
   grid.className = `step-grid ${state.selectedTrack === 3 ? 'drum-step-grid' : 'synth-step-grid'}`;
   if (state.selectedTrack === 3) {
@@ -485,12 +535,24 @@ function noteOnMessage(data) {
   return (data[0] & 0xf0) === 0x90 && data[2] > 0;
 }
 
+function noteOffMessage(data) {
+  return (data[0] & 0xf0) === 0x80 || ((data[0] & 0xf0) === 0x90 && data[2] === 0);
+}
+
 function handleIncomingMidi(event) {
   const data = [...event.data];
   if (state.sloop.link) state.sloop.link.receive(data);
-  if (!noteOnMessage(data) || !state.recording) return;
+  if (noteOnMessage(data)) { state.activeKeyboardNotes.add(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
+  if (noteOffMessage(data)) { state.activeKeyboardNotes.delete(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
+  if (!noteOnMessage(data)) return;
   const note = data[1];
   const velocity = data[2];
+  if (state.keyboardRec && state.selectedTrack < 3) {
+    state.synthSteps[state.selectedTrack][state.keyboardStep] = { notes: [note], time: 0, flags: 0, vel: velocity };
+    saveCurrentScene(); writeDeviceStep(state.selectedTrack, state.keyboardStep); state.keyboardStep = (state.keyboardStep + 1) % stepCount; renderGrid(); midiStatus.textContent = `REC tastiera · ${noteName(note)} registrata`;
+    return;
+  }
+  if (!state.recording) return;
   if (state.recordMode === 'step') {
     if (state.recordTrack === 3) {
       const lane = drumLanes.findIndex(([drumNote]) => drumNote === note);
@@ -640,7 +702,8 @@ function tick() {
     step.notes.forEach(note => {
       const channel = midiChannel(state.trackChannels[trackIndex]);
       send([0x90 | channel, note, step.vel]);
-      window.setTimeout(() => send([0x80 | channel, note, 0]), 110);
+      state.activeKeyboardNotes.add(note); if (state.synthView === 'keyboard' && state.selectedTrack === trackIndex) renderSynthKeyboard();
+      window.setTimeout(() => { send([0x80 | channel, note, 0]); state.activeKeyboardNotes.delete(note); if (state.synthView === 'keyboard' && state.selectedTrack === trackIndex) renderSynthKeyboard(); }, 110);
     });
   });
   state.drumSteps[state.step].forEach((on, lane) => {
@@ -855,6 +918,9 @@ document.getElementById('midi-file').addEventListener('change', event => { if (e
 outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); });
 document.getElementById('sync-device').addEventListener('click', syncDevice);
 document.getElementById('write-device').addEventListener('click', writeDeviceState);
+document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));
+document.getElementById('synth-keyboard-view').addEventListener('click', () => setSynthView('keyboard'));
+keyboardRecButton.addEventListener('click', toggleKeyboardRec);
 deviceLevel.addEventListener('input', () => { deviceLevelValue.textContent = deviceLevel.value; });
 bpmInput.addEventListener('change', () => { if (state.playing) { stop(); start(); } });
 noteChannelSelect.addEventListener('change', () => { state.noteChannel = Number(noteChannelSelect.value); });

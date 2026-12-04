@@ -76,6 +76,15 @@
         <div><span class="eyebrow">FM-1 device state</span><strong id="device-state">Non sincronizzato</strong><small id="device-version">Collega FM-1 e leggi lo stato reale</small></div>
         <div class="device-controls"><label class="control">Preset <input id="device-preset" type="number" min="0" max="127" value="0"></label><label class="control">Level <input id="device-level" type="range" min="-8192" max="8191" value="0"><output id="device-level-value">0</output></label><label class="checkbox-control"><input id="device-mute" type="checkbox"> Mute</label><button class="button" id="sync-device" type="button">Leggi FM-1</button><button class="button primary" id="write-device" type="button">Scrivi su FM-1</button></div>
       </div>
+      <div class="synth-view-toolbar" id="synth-view-toolbar" aria-label="Vista synth">
+        <div class="view-switch"><button class="button active" id="synth-grid-view" type="button">Griglia</button><button class="button" id="synth-keyboard-view" type="button">Tastiera</button></div>
+        <div class="keyboard-actions"><span id="keyboard-step-label">Step 01 selezionato</span><button class="button" id="keyboard-rec" type="button" aria-pressed="false">REC tastiera</button></div>
+      </div>
+      <div class="keyboard-editor" id="keyboard-editor" hidden>
+        <div class="keyboard-step-bank" id="keyboard-step-bank" aria-label="Step da modificare"></div>
+        <div class="piano-wrap"><div class="piano" id="piano" aria-label="Tastiera synth"></div></div>
+        <p class="hint">Seleziona uno step e tocca i tasti per aggiungere o rimuovere note. Con REC tastiera attivo, le note MIDI entranti vengono registrate nello step corrente e avanzano automaticamente.</p>
+      </div>
       <div class="grid-wrap"><div class="step-grid" id="step-grid" aria-label="Griglia sequencer Sloop"></div></div>
       <div class="step-editor" id="step-editor"></div>
       <div class="device-params" id="device-params"></div>
