@@ -37,12 +37,16 @@ const blankDrumStep = () => Array(drumLanes.length).fill(false);
 const blankDrumSteps = () => Array.from({ length: stepCount }, blankDrumStep);
 const cloneSynthSteps = steps => steps.map(step => ({ ...step, notes: [...(step.notes || [])] }));
 const cloneDrumSteps = steps => steps.map(step => [...step]);
+const sceneName = index => `SCENE ${String(index + 1).padStart(2, '0')}`;
+const createScene = index => ({ name: sceneName(index), pattern: blankPattern(), synthSteps: Array.from({ length: 3 }, blankSynthSteps), drumSteps: blankDrumSteps(), macroValues: blankMacros() });
+const songSlotCount = 32;
+const arrangementSceneLimit = 128;
 
 const state = {
   pattern: blankPattern(),
   synthSteps: Array.from({ length: 3 }, blankSynthSteps),
   drumSteps: blankDrumSteps(),
-  scenes: Array.from({ length: 4 }, (_, index) => ({ name: `SCENE ${String.fromCharCode(65 + index)}`, pattern: blankPattern(), synthSteps: Array.from({ length: 3 }, blankSynthSteps), drumSteps: blankDrumSteps(), macroValues: blankMacros() })),
+  scenes: Array.from({ length: 4 }, (_, index) => createScene(index)),
   currentScene: 0,
   selectedTrack: 0,
   song: [0],
@@ -155,7 +159,7 @@ function saveCurrentScene() {
   scene.synthSteps = state.synthSteps.map(track => cloneSynthSteps(track));
   scene.drumSteps = cloneDrumSteps(state.drumSteps);
   scene.macroValues = { ...state.macroValues };
-  scene.name = sceneNameInput.value.trim() || `SCENE ${String.fromCharCode(65 + state.currentScene)}`;
+  scene.name = sceneNameInput.value.trim() || sceneName(state.currentScene);
 }
 
 function renderTrackBank() {
@@ -434,7 +438,7 @@ function switchScene(index) {
 
 function renderSongChain() {
   songChain.replaceChildren();
-  for (let slot = 0; slot < 8; slot += 1) {
+  for (let slot = 0; slot < Math.max(songSlotCount, state.scenes.length); slot += 1) {
     const select = document.createElement('select');
     select.setAttribute('aria-label', `Song slot ${slot + 1}`);
     for (let value = -1; value < state.scenes.length; value += 1) {
@@ -823,7 +827,7 @@ function loadPattern() {
     if (saved.fxChannel) state.fxChannel = Number(saved.fxChannel);
     if (saved.fxValues) state.fxValues = { ...state.fxValues, ...saved.fxValues };
     if (saved.macroValues) state.macroValues = { ...state.macroValues, ...saved.macroValues };
-    if (Array.isArray(saved.scenes) && saved.scenes.length === 4) state.scenes = saved.scenes;
+    if (Array.isArray(saved.scenes) && saved.scenes.length >= 1 && saved.scenes.length <= arrangementSceneLimit) state.scenes = saved.scenes.map((scene, index) => ({ ...createScene(index), ...scene }));
     else {
       state.scenes[0].pattern = clonePattern(state.pattern);
       const legacy = legacyToSteps(state.pattern);
@@ -911,31 +915,45 @@ function parseMidiFile(buffer) {
   if (!allNotes.length) throw new Error('Nessuna nota trovata nel file MIDI');
   const drumNotes = allNotes.filter(note => note.channel === 9);
   const melodicTracks = parsedTracks.filter(item => item.notes.some(note => note.channel !== 9)).sort((a, b) => b.notes.length - a.notes.length).slice(0, 3);
-  const melodicNotes = melodicTracks.flatMap(item => item.notes);
   const minTick = Math.min(...allNotes.map(note => note.start));
   const maxTick = Math.max(...allNotes.map(note => note.end), minTick + division * 16);
-  const span = Math.max(1, maxTick - minTick);
-  const stepFor = tick => Math.max(0, Math.min(stepCount - 1, Math.round(((tick - minTick) / span) * (stepCount - 1))));
+  const barTicks = Math.max(1, division * 4);
+  const stepTicks = Math.max(1, division / 4);
+  const totalSceneCount = Math.max(1, Math.ceil((maxTick - minTick + 1) / barTicks));
+  const sceneCount = Math.min(arrangementSceneLimit, totalSceneCount);
   const makeSynth = () => Array.from({ length: stepCount }, () => ({ notes: [], time: 2, flags: 0, vel: 0 }));
-  const synthSteps = Array.from({ length: 3 }, makeSynth);
-  melodicTracks.forEach((source, synthIndex) => source.notes.forEach(note => {
-    const step = synthSteps[synthIndex][stepFor(note.start)];
-    if (step.time === 2) step.time = 0;
-    if (!step.notes.includes(note.note) && step.notes.length < 4) step.notes.push(note.note);
-    step.vel = Math.max(step.vel, note.velocity);
-  }));
-  const drumSteps = Array.from({ length: stepCount }, () => Array(drumLanes.length).fill(false));
-  drumNotes.forEach(note => { const lane = drumLanes.findIndex(([midiNote]) => midiNote === note.note); if (lane >= 0) drumSteps[stepFor(note.start)][lane] = true; });
-  return { synthSteps, drumSteps, summary: `${melodicTracks.length} parti synth · ${drumNotes.length ? 'drums CH10' : 'nessun drum CH10'}` };
+  const scenes = Array.from({ length: sceneCount }, (_, sceneIndex) => {
+    const scene = createScene(sceneIndex); scene.name = `PATTERN ${String(sceneIndex + 1).padStart(2, '0')}`; scene.synthSteps = Array.from({ length: 3 }, makeSynth);
+    const stepFor = tick => Math.max(0, Math.min(stepCount - 1, Math.round(((tick - (minTick + sceneIndex * barTicks)) / stepTicks))));
+    melodicTracks.forEach((source, synthIndex) => source.notes.forEach(note => {
+      const relative = note.start - minTick - sceneIndex * barTicks;
+      if (relative < 0 || relative >= barTicks) return;
+      const step = scene.synthSteps[synthIndex][stepFor(note.start)];
+      if (step.time === 2) step.time = 0;
+      if (!step.notes.includes(note.note) && step.notes.length < 4) step.notes.push(note.note);
+      step.vel = Math.max(step.vel, note.velocity);
+    }));
+    scene.drumSteps = Array.from({ length: stepCount }, () => Array(drumLanes.length).fill(false));
+    drumNotes.forEach(note => { const relative = note.start - minTick - sceneIndex * barTicks; if (relative < 0 || relative >= barTicks) return; const lane = drumLanes.findIndex(([midiNote]) => midiNote === note.note); if (lane >= 0) scene.drumSteps[stepFor(note.start)][lane] = true; });
+    scene.pattern = [...scene.synthSteps.map(track => track.map(step => step.time === 0 && step.notes.length > 0)), scene.drumSteps.map(step => step.some(Boolean))];
+    return scene;
+  });
+  return { scenes, synthSteps: scenes[0].synthSteps, drumSteps: scenes[0].drumSteps, summary: `${melodicTracks.length} parti synth · ${drumNotes.length ? 'drums CH10' : 'nessun drum CH10'} · ${sceneCount} scene${totalSceneCount > sceneCount ? ` (limite ${arrangementSceneLimit})` : ''}` };
 }
 
 async function importMidiFile(file) {
   try {
     const data = parseMidiFile(await file.arrayBuffer());
+    state.scenes = data.scenes;
+    state.currentScene = 0;
+    state.song = data.scenes.map((_, index) => index);
+    state.songPosition = 0;
     state.synthSteps = data.synthSteps;
     state.drumSteps = data.drumSteps;
     syncLegacyPattern();
+    sceneNameInput.value = state.scenes[0].name;
     saveCurrentScene();
+    renderSceneBank(); renderSongChain();
     renderGrid();
     midiStatus.textContent = `Importato: ${file.name} · ${data.summary}`;
   } catch (error) {
