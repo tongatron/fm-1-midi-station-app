@@ -3,7 +3,7 @@ if (window.screen.width <= 700 && !desktopQuery && !window.location.pathname.end
   window.location.replace('./desktop.html');
 }
 
-const workspaceViews = ['sequence', 'scene', 'record', 'performance'];
+const workspaceViews = ['sequence', 'scene', 'record', 'performance', 'mapping', 'settings'];
 function applyWorkspaceView() {
   const requested = window.location.hash.slice(1);
   const view = workspaceViews.includes(requested) ? requested : 'sequence';
@@ -17,6 +17,7 @@ function applyWorkspaceView() {
 window.addEventListener('hashchange', applyWorkspaceView);
 applyWorkspaceView();
 const sidebarToggle = document.getElementById('sidebar-toggle');
+const firmwareWorkspace = document.getElementById('firmware-workspace');
 if (localStorage.getItem('fm1-midi-sidebar-collapsed') === 'true') {
   document.body.classList.add('sidebar-collapsed');
   sidebarToggle.setAttribute('aria-expanded', 'false');
@@ -30,6 +31,25 @@ sidebarToggle.addEventListener('click', () => {
   sidebarToggle.setAttribute('aria-label', collapsed ? 'Espandi menu' : 'Comprimi menu');
   sidebarToggle.textContent = collapsed ? '›' : '‹';
 });
+const mappingDetails = {
+  'encoder-1': ['Encoder 1', 'CC 74', 'SPACE macro', 'Ruota il controllo per muovere lo spazio FX.'],
+  'encoder-2': ['Encoder 2', 'CC 71', 'DARK macro', 'Controlla la densità e il tono scuro del layer.'],
+  'encoder-3': ['Encoder 3', 'CC 76', 'DRIVE macro', 'Aumenta la presenza e la distorsione.'],
+  'encoder-4': ['Encoder 4', 'CC 77', 'WIDE macro', 'Allarga chorus, phaser e riverbero.'],
+  'encoder-5': ['Encoder 5', 'CC 93', 'MOTION macro', 'Muove delay e modulazioni.'],
+  'encoder-6': ['Encoder 6', 'CC 18', 'AIR macro', 'Apre filtro e brillantezza.'],
+  'encoder-7': ['Encoder 7', 'CC 19', 'PUNCH macro', 'Rende l’attacco più incisivo.'],
+  'encoder-8': ['Encoder 8', 'CC 16', 'CLEAN macro', 'Riporta gli effetti verso il pulito.'],
+  'fader-1': ['Fader 1', 'CC 82', 'Level traccia', 'Controlla il livello della traccia selezionata.'],
+  'pad-1': ['Pad 1', 'CC 102', 'Synth 1', 'Seleziona la prima traccia synth.'], 'pad-2': ['Pad 2', 'CC 103', 'Synth 2', 'Seleziona la seconda traccia synth.'], 'pad-3': ['Pad 3', 'CC 104', 'Synth 3', 'Seleziona la terza traccia synth.'], 'pad-4': ['Pad 4', 'CC 105', 'Drums', 'Seleziona la traccia drums.'],
+  'pad-5': ['Pad 5', 'CC 106', 'Scene 1', 'Richiama la prima scena.'], 'pad-6': ['Pad 6', 'CC 107', 'Scene 2', 'Richiama la seconda scena.'], 'pad-7': ['Pad 7', 'CC 108', 'Scene 3', 'Richiama la terza scena.'], 'pad-8': ['Pad 8', 'CC 109', 'Scene 4', 'Richiama la quarta scena.'],
+};
+function selectMappingControl(id) { const details = mappingDetails[id]; if (!details) return; document.querySelectorAll('[data-map-control]').forEach(control => control.classList.toggle('selected', control.dataset.mapControl === id)); document.getElementById('mapping-selected-name').textContent = details[0]; document.getElementById('mapping-selected-midi').textContent = details[1]; document.getElementById('mapping-selected-target').textContent = details[2]; document.getElementById('mapping-selected-help').textContent = details[3]; }
+document.querySelectorAll('[data-map-control]').forEach(control => control.addEventListener('click', () => selectMappingControl(control.dataset.mapControl)));
+selectMappingControl('encoder-1');
+firmwareWorkspace.addEventListener('change', () => { if (typeof liveMidiProfile !== 'undefined') liveMidiProfile.value = firmwareWorkspace.value; });
+document.getElementById('mapping-reset').addEventListener('click', () => { midiMapProfile.value = 'sloop'; state.midiMapping = 'sloop'; midiMapStatus.textContent = 'La mappatura Sloop è attiva'; midiStatus.textContent = 'Mappatura Sloop · controlli MiniLab 3 attivi'; });
+document.querySelectorAll('.firmware-card').forEach(card => card.addEventListener('click', () => { document.querySelectorAll('.firmware-card').forEach(item => item.classList.remove('active')); card.classList.add('active'); }));
 
 const trackNames = ['SYNTH 1', 'SYNTH 2', 'SYNTH 3', 'DRUMS'];
 const trackNotes = [60, 60, 60, 36];
