@@ -115,11 +115,14 @@ const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
 const statusDot = document.getElementById('status-dot');
 const midiConnectButton = document.getElementById('connect-midi');
+const midiConnectLabel = document.getElementById('midi-connect-label');
 function updateMidiTooltip() {
   const status = midiStatus.textContent.trim();
   const details = 'USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS';
-  midiConnectButton.title = `${status} · ${details}`;
-  midiConnectButton.setAttribute('aria-label', `Connetti MIDI · ${status}`);
+  const action = state.midiAccess ? 'Disconnetti MIDI' : 'Connetti MIDI';
+  midiConnectLabel.textContent = action;
+  midiConnectButton.title = `${action} · ${status} · ${details}`;
+  midiConnectButton.setAttribute('aria-label', `${action} · ${status}`);
 }
 new MutationObserver(updateMidiTooltip).observe(midiStatus, { childList: true, characterData: true, subtree: true });
 updateMidiTooltip();
@@ -923,6 +926,7 @@ async function connectMidi() {
   }
   try {
     state.midiAccess = await navigator.requestMIDIAccess({ sysex: true });
+    updateMidiTooltip();
     state.midiAccess.onstatechange = handleMidiStateChange;
     refreshMidiPorts();
     setupSloopLink();
@@ -930,7 +934,36 @@ async function connectMidi() {
   } catch (error) {
     midiStatus.textContent = `Accesso MIDI negato: ${error.message}`;
     statusDot.classList.remove('connected');
+    updateMidiTooltip();
   }
+}
+
+async function disconnectMidi() {
+  stop();
+  stopRecording();
+  if (state.output && state.output.state !== 'disconnected') {
+    try { for (let channel = 0; channel < 16; channel += 1) state.output.send([0xb0 | channel, 123, 0]); } catch (error) { /* port already closed */ }
+  }
+  if (state.sloop.link) state.sloop.link.close();
+  state.inputs.forEach(input => { input.onmidimessage = null; if (input.close) input.close().catch(() => {}); });
+  if (state.midiAccess) state.midiAccess.onstatechange = null;
+  state.sloop = { link: null, input: null, info: null, tracks: [], dumps: [], params: [], syncing: false };
+  state.midiInput = null;
+  state.midiThru = false;
+  state.inputs = [];
+  state.outputs = [];
+  state.output = null;
+  state.midiAccess = null;
+  outputSelect.replaceChildren(new Option('Nessuna porta', ''));
+  outputSelect.disabled = true;
+  midiInputSelect.replaceChildren(new Option('Nessuna tastiera', ''));
+  midiInputSelect.disabled = true;
+  midiThruInput.checked = false;
+  midiThruInput.disabled = true;
+  midiTransposeSelect.disabled = true;
+  statusDot.classList.remove('connected');
+  midiStatus.textContent = 'MIDI disconnesso · nessuna porta aperta';
+  updateMidiTooltip();
 }
 
 async function verifySloopDevice() {
@@ -1103,7 +1136,7 @@ async function importMidiFile(file) {
   }
 }
 
-document.getElementById('connect-midi').addEventListener('click', connectMidi);
+document.getElementById('connect-midi').addEventListener('click', () => { if (state.midiAccess) disconnectMidi(); else connectMidi(); });
 window.addEventListener('beforeunload', () => { if (state.output && state.output.state !== 'disconnected') { try { state.output.send([0xfc]); for (let channel = 0; channel < 16; channel += 1) state.output.send([0xb0 | channel, 123, 0]); } catch (error) { /* port already closed */ } } });
 document.getElementById('play').addEventListener('click', start);
 document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); });
