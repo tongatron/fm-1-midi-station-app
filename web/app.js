@@ -332,12 +332,14 @@ async function writeDeviceStep(track, step) {
 
 function setupSloopLink() {
   if (!state.output || !state.midiAccess) return;
+  if (state.sloop.link) state.sloop.link.close();
+  state.sloop.input = null;
+  state.sloop.link = null;
   const inputs = state.inputs.filter(input => input.state !== 'disconnected' && (SLOOP_PORT.test(input.name || '') || input.name === state.output.name));
   const outputs = state.outputs.filter(output => output.state !== 'disconnected' && (SLOOP_PORT.test(output.name || '') || output === state.output));
-  const input = inputs.find(candidate => candidate.name === state.output.name) || (inputs.length === 1 ? inputs[0] : null);
-  if (!input || !outputs.includes(state.output)) { deviceState.textContent = 'MIDI FM-1 non identificato'; deviceVersion.textContent = 'Seleziona una porta Sloop/FM-1 con ingresso e uscita'; midiStatus.textContent = 'Nessun ingresso MIDI/SysEx associato al FM-1'; return; }
-  if (state.sloop.link) state.sloop.link.close();
-  state.sloop.input = input; state.sloop.link = new SloopLink(state.output); bindMidiInputs();
+  const input = inputs.find(candidate => candidate.name === state.output.name) || inputs.find(candidate => SLOOP_PORT.test(candidate.name || '')) || null;
+  if (!input || !outputs.includes(state.output)) { updateMidiInputOptions(); bindMidiInputs(); deviceState.textContent = 'MIDI FM-1 non identificato'; deviceVersion.textContent = 'Seleziona una porta Sloop/FM-1 con ingresso e uscita'; midiStatus.textContent = 'Nessun ingresso MIDI/SysEx associato al FM-1'; return; }
+  state.sloop.input = input; state.sloop.link = new SloopLink(state.output); updateMidiInputOptions(); bindMidiInputs();
   if (input.open) input.open().catch(() => {});
 }
 
@@ -835,7 +837,7 @@ function updateOutputs() {
     option.textContent = `${output.name || `Porta MIDI ${index + 1}`} · ${connectionType(output)}`;
     outputSelect.appendChild(option);
   });
-  state.output = state.outputs[0] || null;
+  state.output = state.outputs.find(output => SLOOP_PORT.test(output.name || '')) || state.outputs[0] || null;
   outputSelect.disabled = state.outputs.length === 0;
   updateMidiInputOptions();
   statusDot.classList.remove('connected');
