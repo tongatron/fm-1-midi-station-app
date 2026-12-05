@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=github-dark-1">
+  <link rel="stylesheet" href="styles.css?v=stage-mode-1">
 </head>
 <body>
   <header class="topbar">
@@ -37,7 +37,9 @@
       <p class="hint">Se FM-1 non compare, chiudi l’editor ufficiale Sloop o altre app MIDI, disconnetti e riconnetti il dispositivo Bluetooth, poi ricarica la pagina.</p>
     </details>
 
-    <section class="panel transport" aria-label="Trasporto">
+    <div class="desktop-layout">
+      <div class="desktop-sidebar">
+        <section class="panel transport" aria-label="Trasporto">
       <div class="transport-actions">
         <button class="button primary" id="play" type="button">Play</button>
         <button class="button" id="stop" type="button">Stop</button>
@@ -52,9 +54,9 @@
         <div><span class="eyebrow">FM-1 device state</span><strong id="device-state">FM-1 non connessa</strong><small id="device-version">Collega FM-1 e leggi lo stato reale</small></div>
         <div class="device-controls"><label class="control">Preset <input id="device-preset" type="number" min="0" max="127" value="0"></label><label class="control">Level <input id="device-level" type="range" min="-8192" max="8191" value="0"><output id="device-level-value">0</output></label><label class="checkbox-control"><input id="device-mute" type="checkbox"> Mute</label><button class="button" id="sync-device" type="button">Leggi FM-1</button><span class="device-live-status">Modifiche inviate automaticamente</span></div>
       </div>
-    </section>
+        </section>
 
-    <section class="panel scene-panel" aria-labelledby="scene-title">
+        <section class="panel scene-panel" aria-labelledby="scene-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Scene bank</p><h2 id="scene-title">Cambia parte senza fermarti</h2></div>
         <label class="control scene-name-control">Nome <input id="scene-name" value="SCENE A" maxlength="18"></label>
@@ -62,9 +64,9 @@
       <div class="scene-bank" id="scene-bank" aria-label="Scene"></div>
       <div class="song-row"><span class="song-label">SONG CHAIN</span><div class="song-chain" id="song-chain" aria-label="Song chain"></div></div>
       <p class="hint">Ogni scena conserva pattern e macro. La song chain passa alla scena successiva alla fine dei 16 step.</p>
-    </section>
+        </section>
 
-    <section class="panel record-panel" aria-labelledby="record-title">
+        <section class="panel record-panel" aria-labelledby="record-title">
       <div class="record-heading">
         <div><p class="eyebrow">Live record</p><h2 id="record-title">Registra dal MIDI</h2></div>
         <button class="button record-button" id="record" type="button" aria-pressed="false">REC</button>
@@ -77,9 +79,12 @@
         <span class="record-status" id="record-status">Pronto per registrare dall’ingresso MIDI.</span>
       </div>
       <p class="hint">Step Rec avanza una casella per nota. Live Rec conserva il timing e lo quantizza sulla griglia al termine.</p>
-    </section>
+        </section>
+      </div>
 
-    <section class="panel sequencer-panel" aria-labelledby="pattern-title">
+      <div class="desktop-workspace">
+
+        <section class="panel sequencer-panel" aria-labelledby="pattern-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
         <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
@@ -99,16 +104,18 @@
       <div class="step-editor" id="step-editor"></div>
       <div class="device-params" id="device-params"></div>
       <p class="hint">SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
-    </section>
+        </section>
 
-    <section class="panel sloop-panel" aria-labelledby="sloop-title">
+        <section class="panel sloop-panel" aria-labelledby="sloop-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Performance layer</p><h2 id="sloop-title">Sound macros</h2></div>
         <div class="panel-actions"><a class="button" href="https://isod89.github.io/sloop-fm1/webapp/editor/#library" target="_blank" rel="noreferrer">Apri Sloop</a><button class="button" id="panic" type="button">All Notes Off</button></div>
       </div>
       <p class="section-intro">Sloop resta l’editor dei suoni. Qui puoi trasformare più parametri in gesti musicali: le macro inviano i CC del firmware in tempo reale sul canale FX selezionato.</p>
       <div class="fx-grid" id="fx-grid"></div>
-    </section>
+        </section>
+      </div>
+    </div>
 
     <section class="info-grid">
       <article class="panel info-card"><p class="eyebrow">MIDI</p><h2>USB/cavo e BLE</h2><p>Il browser cerca le porte MIDI disponibili, sia da USB/cavo sia da Bluetooth MIDI. Nessun dato viene inviato a un server.</p></article>
@@ -116,6 +123,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=github-dark-1"></script>
+  <script src="app.js?v=stage-mode-1"></script>
 </body>
 </html>
