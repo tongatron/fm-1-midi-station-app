@@ -101,6 +101,7 @@ select { min-width:68px; }
 .device-controls input[type=number] { width:5rem; }
 .device-controls input[type=range] { width:9rem; }
 .device-controls output { min-width:3.5rem; color:var(--accent); }
+.device-live-status { align-self:center; color:var(--muted); font-size:.78rem; white-space:nowrap; }
 .device-params { margin-top:1rem; }
 .device-params:empty { display:none; }
 .device-params h3 { margin:.5rem 0; font-size:1rem; }

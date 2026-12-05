@@ -112,6 +112,7 @@ const piano = document.getElementById('piano');
 const keyboardStepBank = document.getElementById('keyboard-step-bank');
 const keyboardStepLabel = document.getElementById('keyboard-step-label');
 const keyboardRecButton = document.getElementById('keyboard-rec');
+let deviceWriteTimer = null;
 
 function clonePattern(pattern) {
   return pattern.map(track => [...track]);
@@ -268,10 +269,16 @@ async function syncDevice() {
   finally { state.sloop.syncing = false; syncButton.disabled = false; syncButton.textContent = 'Leggi FM-1'; }
 }
 
-async function writeDeviceState() {
+function scheduleDeviceWrite(kind) {
+  if (!state.sloop.link) { midiStatus.textContent = 'Collega FM-1 per inviare le modifiche'; return; }
+  window.clearTimeout(deviceWriteTimer);
+  deviceWriteTimer = window.setTimeout(() => writeDeviceState(kind), kind === 'preset' ? 250 : 100);
+}
+
+async function writeDeviceState(kind = 'mix') {
   if (!state.sloop.link) { midiStatus.textContent = 'Prima leggi lo stato del FM-1'; return; }
   const track = state.selectedTrack; const level = Number(deviceLevel.value); const preset = Math.max(0, Math.min(127, Number(devicePreset.value) || 0));
-  try { await sloopRequest(SLOOP_CMD.TRACK_MIX, [track, ...v14enc(level), deviceMute.checked ? 1 : 0]); state.sloop.tracks[track].level = level; state.sloop.tracks[track].mute = deviceMute.checked; const dump = state.sloop.dumps[track]; if (dump && dump.preset !== preset) { await sloopRequest(SLOOP_CMD.TRACK, [track]); await sloopRequest(SLOOP_CMD.PRESET, [dump.engine, preset]); dump.preset = preset; } renderTrackBank(); renderDeviceState(); midiStatus.textContent = `Sloop: mix e preset traccia ${track + 1} scritto`; } catch (error) { midiStatus.textContent = error.message; }
+  try { if (kind === 'mix') { await sloopRequest(SLOOP_CMD.TRACK_MIX, [track, ...v14enc(level), deviceMute.checked ? 1 : 0]); state.sloop.tracks[track].level = level; state.sloop.tracks[track].mute = deviceMute.checked; } if (kind === 'preset') { const dump = state.sloop.dumps[track]; if (dump && dump.preset !== preset) { await sloopRequest(SLOOP_CMD.TRACK, [track]); await sloopRequest(SLOOP_CMD.PRESET, [dump.engine, preset]); dump.preset = preset; } } renderTrackBank(); renderDeviceState(); midiStatus.textContent = `Sloop: ${kind === 'preset' ? 'preset' : 'mix'} traccia ${track + 1} aggiornato`; } catch (error) { midiStatus.textContent = error.message; }
 }
 
 async function writeDeviceStep(track, step) {
@@ -926,11 +933,12 @@ document.getElementById('import-midi').addEventListener('click', () => document.
 document.getElementById('midi-file').addEventListener('change', event => { if (event.target.files[0]) importMidiFile(event.target.files[0]); });
 outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); });
 document.getElementById('sync-device').addEventListener('click', syncDevice);
-document.getElementById('write-device').addEventListener('click', writeDeviceState);
 document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));
 document.getElementById('synth-keyboard-view').addEventListener('click', () => setSynthView('keyboard'));
 keyboardRecButton.addEventListener('click', toggleKeyboardRec);
-deviceLevel.addEventListener('input', () => { deviceLevelValue.textContent = deviceLevel.value; });
+deviceLevel.addEventListener('input', () => { deviceLevelValue.textContent = deviceLevel.value; scheduleDeviceWrite('mix'); });
+deviceMute.addEventListener('change', () => scheduleDeviceWrite('mix'));
+devicePreset.addEventListener('change', () => scheduleDeviceWrite('preset'));
 bpmInput.addEventListener('change', () => { if (state.playing) { stop(); start(); } });
 noteChannelSelect.addEventListener('change', () => { state.noteChannel = Number(noteChannelSelect.value); });
 fxChannelSelect.addEventListener('change', () => { state.fxChannel = Number(fxChannelSelect.value); });
