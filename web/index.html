@@ -16,9 +16,9 @@
       <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
     </div>
     <div class="topbar-actions">
-      <button class="button header-link pwa-install" id="pwa-install" type="button">Install PWA</button>
       <a class="button header-link" href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Open Sloop editor</a>
       <a class="button header-link" href="guide.html">Guida</a>
+      <span class="beta-label">APP IN BETA</span>
     </div>
   </header>
 
@@ -27,6 +27,7 @@
       <div class="sidebar-heading"><span class="eyebrow">Firmware workspace</span></div>
       <label class="sidebar-workspace-label"><select id="firmware-workspace"><option value="sloop">Sloop · Control Room</option><option value="h1">h1 · Channel 1</option><option value="amb1">AMB-1 · Generative</option></select></label>
       <nav class="workspace-nav" aria-label="Sezioni della performance">
+        <a href="#home" data-view-link="home"><span class="nav-label">Home</span></a>
         <a href="#sequence" data-view-link="sequence"><span class="nav-label">SLOOP sequence</span></a>
         <a href="#scene" data-view-link="scene" data-sloop-nav><span class="nav-label">Scene bank</span></a>
         <a href="#record" data-view-link="record" data-sloop-nav><span class="nav-label">Live record</span></a>
@@ -37,8 +38,7 @@
       </nav>
       <div class="sidebar-divider"></div>
       <button class="button sidebar-connect" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="midi-connect-label">Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
-      <div class="sidebar-help"><span class="eyebrow">Workflow</span><p>1. Collega FM-1<br>2. Carica MIDI<br>3. Suona o registra</p></div>
-      <div class="sidebar-footer"><span>MIDI station</span></div>
+      <div class="sidebar-footer"><button class="button sidebar-pwa-install" id="pwa-install" type="button">Install PWA</button></div>
     </aside>
     <main class="shell">
     <div class="desktop-layout">
@@ -84,6 +84,16 @@
       </div>
 
       <div class="desktop-workspace">
+
+        <section class="panel home-panel" data-view-panel="home" aria-labelledby="home-title">
+          <div class="home-intro"><p class="eyebrow">FM-1 MIDI STATION</p><h1 id="home-title">Choose your instrument workspace.</h1><p>Una control room MIDI indipendente dal firmware: scegli il modo di lavorare e poi apri solo gli strumenti che ti servono.</p></div>
+          <div class="home-workspaces">
+            <button type="button" class="home-workspace-card active" data-home-workspace="sloop"><span class="home-card-kicker">01 · FULL CONTROL</span><strong>Sloop</strong><span>Sequence, scene, live record, performance e SysEx.</span><b>Apri workspace →</b></button>
+            <button type="button" class="home-workspace-card" data-home-workspace="h1"><span class="home-card-kicker">02 · MIDI PLAYER</span><strong>h1</strong><span>Canale 1, live knobs e riproduzione MIDI.</span><b>Apri workspace →</b></button>
+            <button type="button" class="home-workspace-card" data-home-workspace="amb1"><span class="home-card-kicker">03 · GENERATIVE</span><strong>AMB‑1</strong><span>Note, MIDI Clock e performance generativa.</span><b>Apri workspace →</b></button>
+          </div>
+          <div class="home-quickstart"><span class="eyebrow">QUICK START</span><div><span>1 · Seleziona firmware</span><span>2 · Connetti MIDI</span><span>3 · Importa e suona</span></div></div>
+        </section>
 
         <section class="panel sequencer-panel" data-view-panel="sequence" aria-labelledby="pattern-title">
       <div class="panel-heading">

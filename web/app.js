@@ -3,10 +3,10 @@ if (window.screen.width <= 700 && !desktopQuery && !window.location.pathname.end
   window.location.replace('./desktop.html');
 }
 
-const workspaceViews = ['sequence', 'scene', 'record', 'performance', 'mapping', 'settings'];
+const workspaceViews = ['home', 'sequence', 'scene', 'record', 'performance', 'mapping', 'settings'];
 function applyWorkspaceView() {
   const requested = window.location.hash.slice(1);
-  const view = workspaceViews.includes(requested) ? requested : 'sequence';
+  const view = workspaceViews.includes(requested) ? requested : 'home';
   document.body.dataset.view = view;
   document.querySelectorAll('[data-view-link]').forEach(link => {
     const active = link.dataset.viewLink === view;
@@ -239,6 +239,7 @@ function applyFirmwareWorkspace(profile) {
   state.midiMapping = profile;
   renderWorkspaceMapping(profile);
 }
+document.querySelectorAll('[data-home-workspace]').forEach(card => card.addEventListener('click', () => { const profile = card.dataset.homeWorkspace; firmwareWorkspace.value = profile; applyFirmwareWorkspace(profile); document.querySelectorAll('[data-home-workspace]').forEach(item => item.classList.toggle('active', item === card)); window.location.hash = '#sequence'; }));
 renderWorkspaceMapping('sloop');
 applyFirmwareWorkspace(localStorage.getItem('fm1-midi-firmware-workspace') || firmwareWorkspace.value || 'sloop');
 
