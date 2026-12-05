@@ -381,7 +381,7 @@ body { font-size:14px; }
 .midi-map-table th { color:var(--accent); font-size:9px; text-align:left; text-transform:uppercase; }
 .midi-map-table th, .midi-map-table td { padding:5px 6px; border-top:1px solid var(--line); vertical-align:top; }
 .midi-map-table td:first-child { color:var(--text); white-space:nowrap; }
-.live-midi-toolbar { display:grid; grid-template-columns:minmax(220px,1fr) auto auto auto minmax(160px,1.3fr); align-items:center; gap:8px; margin:0 0 10px; padding:8px; border:1px solid var(--accent); border-radius:var(--radius-sm); background:var(--accent-soft); }
+.live-midi-toolbar { display:grid; grid-template-columns:minmax(220px,1fr) auto auto auto auto minmax(160px,1.3fr); align-items:center; gap:8px; margin:0 0 10px; padding:8px; border:1px solid var(--accent); border-radius:var(--radius-sm); background:var(--accent-soft); }
 .live-midi-toolbar p { margin:0 0 3px; }
 .live-midi-toolbar strong { display:block; overflow:hidden; color:var(--text); font:11px ui-monospace,SFMono-Regular,Menlo,monospace; text-overflow:ellipsis; white-space:nowrap; }
 .live-midi-toolbar .control { font-size:11px; }
@@ -399,7 +399,7 @@ body { font-size:14px; }
   .midi-map-toolbar { padding:0 8px 6px; }
   .midi-map-toolbar select { min-width:205px; }
   .midi-map-table-wrap { padding:0 8px 7px; }
-  .live-midi-toolbar { grid-template-columns:minmax(150px,1fr) auto auto auto minmax(120px,1.1fr); gap:5px; margin-bottom:7px; padding:6px; }
+  .live-midi-toolbar { grid-template-columns:minmax(150px,1fr) auto auto auto auto minmax(120px,1.1fr); gap:5px; margin-bottom:7px; padding:6px; }
   .live-midi-toolbar .button { min-height:30px; padding:0 8px; font-size:11px; }
   .live-midi-toolbar select { min-width:130px; }
   .desktop-sidebar > .scene-panel { flex-basis:132px; }

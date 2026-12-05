@@ -125,6 +125,7 @@ const midiTransposeSelect = document.getElementById('midi-transpose');
 const midiMapProfile = document.getElementById('midi-map-profile');
 const midiMapStatus = document.getElementById('midi-map-status');
 const liveMidiFileLabel = document.getElementById('live-midi-file');
+const liveMidiImportButton = document.getElementById('live-midi-import');
 const liveMidiProfile = document.getElementById('live-firmware-profile');
 const liveMidiPlayButton = document.getElementById('live-midi-play');
 const liveMidiStopButton = document.getElementById('live-midi-stop');
@@ -896,7 +897,7 @@ function updateOutputs() {
   outputSelect.disabled = state.outputs.length === 0;
   liveMidiPlayButton.disabled = !state.liveMidi || !state.output;
   updateMidiInputOptions();
-  statusDot.classList.remove('connected');
+  statusDot.classList.toggle('connected', !!state.output && state.output.state !== 'disconnected');
   if (state.output) {
     midiStatus.textContent = 'FM-1 rilevata · verifica Sloop in corso…';
   } else {
@@ -1004,7 +1005,8 @@ async function disconnectMidi() {
 
 async function verifySloopDevice() {
   if (!state.output) { midiStatus.textContent = 'FM-1 non connessa · nessuna porta MIDI disponibile'; statusDot.classList.remove('connected'); return false; }
-  if (!state.sloop.link) { midiStatus.textContent = 'FM-1 rilevata, ma ingresso SysEx non disponibile'; statusDot.classList.remove('connected'); return false; }
+  statusDot.classList.add('connected');
+  if (!state.sloop.link) { midiStatus.textContent = 'MIDI connesso · SysEx Sloop non disponibile'; return false; }
   try {
     state.sloop.info = parseInfo(await sloopRequest(SLOOP_CMD.INFO));
     statusDot.classList.add('connected');
@@ -1013,7 +1015,7 @@ async function verifySloopDevice() {
     deviceVersion.textContent = `Sloop ${state.sloop.info.version} verificato via SysEx`;
     return true;
   } catch (error) {
-    statusDot.classList.remove('connected');
+    statusDot.classList.add('connected');
     midiStatus.textContent = `Errore: FM-1 rilevata ma Sloop non risponde (${error.message})`;
     deviceState.textContent = 'Sloop non verificato';
     deviceVersion.textContent = 'Controlla Bluetooth, porta MIDI e autorizzazione SysEx';
@@ -1252,6 +1254,7 @@ document.getElementById('save').addEventListener('click', savePattern);
 document.getElementById('export').addEventListener('click', exportPattern);
 document.getElementById('import-midi').addEventListener('click', () => document.getElementById('midi-file').click());
 document.getElementById('midi-file').addEventListener('change', event => { if (event.target.files[0]) importMidiFile(event.target.files[0]); });
+liveMidiImportButton.addEventListener('click', () => document.getElementById('midi-file').click());
 liveMidiPlayButton.addEventListener('click', playLiveMidi);
 liveMidiStopButton.addEventListener('click', () => stopLiveMidi());
 outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); liveMidiPlayButton.disabled = !state.liveMidi || !state.output; });
