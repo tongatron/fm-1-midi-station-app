@@ -870,7 +870,7 @@ function parseMidiFile(buffer) {
   const division = new DataView(buffer).getUint16(12);
   if (division & 0x8000) throw new Error('Divisione MIDI SMPTE non supportata');
   let offset = 8 + headerLength;
-  const notes = [];
+  const parsedTracks = [];
   for (let track = 0; track < tracks && offset + 8 <= bytes.length; track += 1) {
     if (text(offset) !== 'MTrk') break;
     const length = new DataView(buffer).getUint32(offset + 4);
@@ -878,9 +878,13 @@ function parseMidiFile(buffer) {
     offset += 8;
     let tick = 0;
     let runningStatus = 0;
+    let trackEnd = 0;
+    const active = new Map();
+    const notes = [];
     const cursor = { index: offset };
     while (cursor.index < end) {
       tick += readVariableLength(bytes, cursor);
+      trackEnd = Math.max(trackEnd, tick);
       let status = bytes[cursor.index++];
       if (status < 0x80) { cursor.index -= 1; status = runningStatus; } else if (status < 0xf0) runningStatus = status;
       if (status === 0xff) {
@@ -892,32 +896,48 @@ function parseMidiFile(buffer) {
       } else if ((status & 0xf0) === 0x90 || (status & 0xf0) === 0x80) {
         const note = bytes[cursor.index++];
         const velocity = bytes[cursor.index++];
-        if ((status & 0xf0) === 0x90 && velocity > 0) notes.push({ track, tick, note });
+        const channel = status & 0x0f;
+        const key = `${channel}:${note}`;
+        if ((status & 0xf0) === 0x90 && velocity > 0) active.set(key, { track, channel, note, start: tick, velocity });
+        else if (active.has(key)) { const event = active.get(key); notes.push({ ...event, end: Math.max(tick, event.start + 1) }); active.delete(key); }
       } else if ((status & 0xe0) === 0xc0) cursor.index += 1;
       else cursor.index += 2;
     }
+    active.forEach(event => notes.push({ ...event, end: Math.max(trackEnd, event.start + 1) }));
+    parsedTracks.push({ track, notes, end: trackEnd });
     offset = end;
   }
-  if (!notes.length) throw new Error('Nessuna nota trovata nel file MIDI');
-  const maxTick = Math.max(...notes.map(note => note.tick), division * 16);
-  const imported = trackNames.map(() => Array(stepCount).fill(false));
-  notes.forEach((note, index) => {
-    const track = index % trackNames.length;
-    const step = Math.min(stepCount - 1, Math.round((note.tick / maxTick) * (stepCount - 1)));
-    imported[track][step] = true;
-  });
-  return imported;
+  const allNotes = parsedTracks.flatMap(item => item.notes);
+  if (!allNotes.length) throw new Error('Nessuna nota trovata nel file MIDI');
+  const drumNotes = allNotes.filter(note => note.channel === 9);
+  const melodicTracks = parsedTracks.filter(item => item.notes.some(note => note.channel !== 9)).sort((a, b) => b.notes.length - a.notes.length).slice(0, 3);
+  const melodicNotes = melodicTracks.flatMap(item => item.notes);
+  const minTick = Math.min(...allNotes.map(note => note.start));
+  const maxTick = Math.max(...allNotes.map(note => note.end), minTick + division * 16);
+  const span = Math.max(1, maxTick - minTick);
+  const stepFor = tick => Math.max(0, Math.min(stepCount - 1, Math.round(((tick - minTick) / span) * (stepCount - 1))));
+  const makeSynth = () => Array.from({ length: stepCount }, () => ({ notes: [], time: 2, flags: 0, vel: 0 }));
+  const synthSteps = Array.from({ length: 3 }, makeSynth);
+  melodicTracks.forEach((source, synthIndex) => source.notes.forEach(note => {
+    const step = synthSteps[synthIndex][stepFor(note.start)];
+    if (step.time === 2) step.time = 0;
+    if (!step.notes.includes(note.note) && step.notes.length < 4) step.notes.push(note.note);
+    step.vel = Math.max(step.vel, note.velocity);
+  }));
+  const drumSteps = Array.from({ length: stepCount }, () => Array(drumLanes.length).fill(false));
+  drumNotes.forEach(note => { const lane = drumLanes.findIndex(([midiNote]) => midiNote === note.note); if (lane >= 0) drumSteps[stepFor(note.start)][lane] = true; });
+  return { synthSteps, drumSteps, summary: `${melodicTracks.length} parti synth · ${drumNotes.length ? 'drums CH10' : 'nessun drum CH10'}` };
 }
 
 async function importMidiFile(file) {
   try {
-    state.pattern = parseMidiFile(await file.arrayBuffer());
-    const data = legacyToSteps(state.pattern);
+    const data = parseMidiFile(await file.arrayBuffer());
     state.synthSteps = data.synthSteps;
     state.drumSteps = data.drumSteps;
+    syncLegacyPattern();
     saveCurrentScene();
     renderGrid();
-    midiStatus.textContent = `Importato: ${file.name}`;
+    midiStatus.textContent = `Importato: ${file.name} · ${data.summary}`;
   } catch (error) {
     midiStatus.textContent = error.message;
   }
