@@ -48,6 +48,10 @@
       <label class="control">FX CH <select id="fx-channel"></select></label>
       <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
       <span class="step-readout" id="step-readout">Step 1 / 16</span>
+      <div class="device-strip" id="device-strip">
+        <div><span class="eyebrow">FM-1 device state</span><strong id="device-state">FM-1 non connessa</strong><small id="device-version">Collega FM-1 e leggi lo stato reale</small></div>
+        <div class="device-controls"><label class="control">Preset <input id="device-preset" type="number" min="0" max="127" value="0"></label><label class="control">Level <input id="device-level" type="range" min="-8192" max="8191" value="0"><output id="device-level-value">0</output></label><label class="checkbox-control"><input id="device-mute" type="checkbox"> Mute</label><button class="button" id="sync-device" type="button">Leggi FM-1</button><span class="device-live-status">Modifiche inviate automaticamente</span></div>
+      </div>
     </section>
 
     <section class="panel scene-panel" aria-labelledby="scene-title">
@@ -82,10 +86,6 @@
       </div>
       <div class="track-bank" id="track-bank" aria-label="Sloop tracks"></div>
       <div class="sequence-context"><span class="eyebrow">Editing track</span><strong id="selected-track-label">1 · SYNTH 1 · SYNTH STEPS</strong></div>
-      <div class="device-strip" id="device-strip">
-        <div><span class="eyebrow">FM-1 device state</span><strong id="device-state">Non sincronizzato</strong><small id="device-version">Collega FM-1 e leggi lo stato reale</small></div>
-        <div class="device-controls"><label class="control">Preset <input id="device-preset" type="number" min="0" max="127" value="0"></label><label class="control">Level <input id="device-level" type="range" min="-8192" max="8191" value="0"><output id="device-level-value">0</output></label><label class="checkbox-control"><input id="device-mute" type="checkbox"> Mute</label><button class="button" id="sync-device" type="button">Leggi FM-1</button><span class="device-live-status">Modifiche inviate automaticamente</span></div>
-      </div>
       <div class="synth-view-toolbar" id="synth-view-toolbar" aria-label="Vista synth">
         <div class="view-switch"><button class="button active" id="synth-grid-view" type="button">Griglia</button><button class="button" id="synth-keyboard-view" type="button">Tastiera</button></div>
         <div class="keyboard-actions"><button class="button" id="keyboard-oct-down" type="button">OCT−</button><span id="keyboard-octave-label">OCT 3</span><button class="button" id="keyboard-oct-up" type="button">OCT+</button><span id="keyboard-step-label">Step 01 selezionato</span><button class="button" id="keyboard-rec" type="button" aria-pressed="false">REC tastiera</button></div>

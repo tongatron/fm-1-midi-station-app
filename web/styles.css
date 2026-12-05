@@ -28,7 +28,8 @@ h2 { margin:4px 0 0; font-size:24px; letter-spacing:-.03em; }
 .button:hover { border-color:var(--accent); }
 .button.primary { border-color:#2ea043; color:#fff; background:#238636; }
 .panel { border:1px solid var(--line); border-radius:10px; background:var(--panel); }
-.transport { display:flex; align-items:center; gap:12px; padding:14px; }
+.transport { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:14px; }
+.transport > .device-strip { flex:1 1 100%; margin:4px 0 0; }
 .transport-actions { display:flex; gap:8px; }
 .control { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:700; }
 input, select { min-height:38px; border:1px solid var(--line); border-radius:6px; color:var(--text); background:var(--bg); padding:0 9px; }
