@@ -142,6 +142,11 @@ select { min-width:68px; }
 .piano-key small { margin-top:4px; color:inherit; font-size:11px; opacity:.72; }
 .keyboard-rec.recording { border-color:#f85149; color:#fff; background:#da3633; }
 .desktop-layout, .desktop-sidebar, .desktop-workspace { display:contents; }
+.workspace-nav { display:flex; align-items:center; gap:6px; margin:0; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+.workspace-nav a { flex:1; padding:8px 12px; border-radius:7px; color:var(--muted); font-size:13px; font-weight:800; text-align:center; text-decoration:none; }
+.workspace-nav a:hover, .workspace-nav a.active { color:var(--text); background:var(--accent-soft); }
+body[data-view] [data-view-panel] { display:none; }
+body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"] [data-view-panel="scene"], body[data-view="record"] [data-view-panel="record"], body[data-view="performance"] [data-view-panel="performance"] { display:block; }
 @media (max-width:980px) { .fx-grid { grid-template-columns:repeat(2, minmax(150px, 1fr)); } }
 @media (max-width:980px) { .ble-guide-grid { grid-template-columns:repeat(2,1fr); } }
 @media (max-width:780px) { .hero { display:block; } .connection-card { margin-top:24px; min-width:0; } .transport { flex-wrap:wrap; } .output-control { margin-left:0; } .step-readout { margin-left:auto; } .info-grid { grid-template-columns:1fr; } .fx-grid { grid-template-columns:1fr 1fr; } .record-status { width:100%; margin-left:0; } .panel-heading { align-items:flex-start; flex-direction:column; } .scene-bank { grid-template-columns:repeat(2, 1fr); width:100%; } .song-row { align-items:flex-start; flex-direction:column; } .song-chain { grid-template-columns:repeat(4, 1fr); width:100%; } .track-bank { grid-template-columns:repeat(2, 1fr); } .sequence-context { flex-direction:column; gap:2px; } .device-strip { align-items:stretch; flex-direction:column; } .device-controls { align-items:stretch; } .synth-view-toolbar { align-items:stretch; flex-direction:column; } .keyboard-step-bank { grid-template-columns:repeat(8, 1fr); } .ble-guide-grid { grid-template-columns:1fr; } }
@@ -151,7 +156,7 @@ select { min-width:68px; }
   .topbar { height:56px; padding:9px max(20px, calc((100vw - 1440px) / 2)); }
   .brand { gap:9px; font-size:14px; }
   .mark { width:30px; height:30px; border-radius:7px; }
-  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto auto minmax(0,1fr); gap:9px; height:calc(100vh - 56px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
+  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto auto auto minmax(0,1fr); gap:9px; height:calc(100vh - 56px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
   .hero { min-height:58px; margin:0; gap:20px; }
   .hero .eyebrow { font-size:10px; }
   .hero h1 { font-size:clamp(28px,3vw,42px); }
@@ -160,6 +165,8 @@ select { min-width:68px; }
   .connection-card small { font-size:11px; }
   .ble-guide { max-height:40px; margin:0; overflow:hidden; }
   .ble-guide summary { padding:8px 12px; font-size:13px; }
+  .workspace-nav { padding:4px; }
+  .workspace-nav a { padding:7px 8px; font-size:12px; }
   .button { min-height:34px; padding:0 10px; font-size:13px; }
   input, select { min-height:32px; padding:0 8px; font-size:13px; }
   input { width:64px; }
@@ -203,4 +210,8 @@ select { min-width:68px; }
   .sloop-panel .macro-card { min-height:88px; padding:8px; }
   .sloop-panel .macro-card h3 { font-size:12px; }
   .info-grid { display:none; }
+  body[data-view] .desktop-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  body[data-view] .desktop-sidebar, body[data-view] .desktop-workspace { display:contents; }
+  body[data-view] [data-view-panel] { min-height:0; margin:0; overflow:auto; }
+  body[data-view] .workspace-nav { grid-row:3; }
 }

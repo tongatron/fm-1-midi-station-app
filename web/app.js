@@ -3,6 +3,20 @@ if (window.screen.width <= 700 && !desktopQuery && !window.location.pathname.end
   window.location.replace('./desktop.html');
 }
 
+const workspaceViews = ['sequence', 'scene', 'record', 'performance'];
+function applyWorkspaceView() {
+  const requested = window.location.hash.slice(1);
+  const view = workspaceViews.includes(requested) ? requested : 'sequence';
+  document.body.dataset.view = view;
+  document.querySelectorAll('[data-view-link]').forEach(link => {
+    const active = link.dataset.viewLink === view;
+    link.classList.toggle('active', active);
+    link.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+}
+window.addEventListener('hashchange', applyWorkspaceView);
+applyWorkspaceView();
+
 const trackNames = ['SYNTH 1', 'SYNTH 2', 'SYNTH 3', 'DRUMS'];
 const trackNotes = [60, 60, 60, 36];
 const drumLanes = [[36, 'KICK'], [35, 'KICK 2'], [38, 'SNARE'], [39, 'CLAP'], [42, 'HAT'], [46, 'OPEN HAT'], [44, 'PEDAL'], [37, 'RIM'],

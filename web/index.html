@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=1200, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=stage-mode-4">
+  <link rel="stylesheet" href="styles.css?v=views-1">
 </head>
 <body>
   <header class="topbar">
@@ -37,6 +37,13 @@
       <p class="hint">Se FM-1 non compare, chiudi l’editor ufficiale Sloop o altre app MIDI, disconnetti e riconnetti il dispositivo Bluetooth, poi ricarica la pagina.</p>
     </details>
 
+    <nav class="workspace-nav" aria-label="Sezioni della performance">
+      <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
+      <a href="#scene" data-view-link="scene">Scene bank</a>
+      <a href="#record" data-view-link="record">Live record</a>
+      <a href="#performance" data-view-link="performance">Performance layer</a>
+    </nav>
+
     <div class="desktop-layout">
       <div class="desktop-sidebar">
         <section class="panel transport" aria-label="Trasporto">
@@ -56,7 +63,7 @@
       </div>
         </section>
 
-        <section class="panel scene-panel collapsible-panel" aria-labelledby="scene-title">
+        <section class="panel scene-panel collapsible-panel" data-view-panel="scene" aria-labelledby="scene-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Scene bank</p><h2 id="scene-title">Cambia parte senza fermarti</h2></div>
         <div class="panel-heading-actions"><label class="control scene-name-control">Nome <input id="scene-name" value="SCENE A" maxlength="18"></label><button class="button panel-toggle" type="button" data-panel="scene-panel" aria-expanded="true">Nascondi</button></div>
@@ -66,7 +73,7 @@
       <p class="hint">Ogni scena conserva pattern e macro. La song chain passa alla scena successiva alla fine dei 16 step.</p>
         </section>
 
-        <section class="panel record-panel collapsible-panel" aria-labelledby="record-title">
+        <section class="panel record-panel collapsible-panel" data-view-panel="record" aria-labelledby="record-title">
       <div class="record-heading">
         <div><p class="eyebrow">Live record</p><h2 id="record-title">Registra dal MIDI</h2></div>
         <div class="panel-actions"><button class="button record-button" id="record" type="button" aria-pressed="false">REC</button><button class="button panel-toggle" type="button" data-panel="record-panel" aria-expanded="true">Nascondi</button></div>
@@ -84,7 +91,7 @@
 
       <div class="desktop-workspace">
 
-        <section class="panel sequencer-panel" aria-labelledby="pattern-title">
+        <section class="panel sequencer-panel" data-view-panel="sequence" aria-labelledby="pattern-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
         <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
@@ -106,7 +113,7 @@
       <p class="hint">SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
         </section>
 
-        <section class="panel sloop-panel collapsible-panel" aria-labelledby="sloop-title">
+        <section class="panel sloop-panel collapsible-panel" data-view-panel="performance" aria-labelledby="sloop-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Performance layer</p><h2 id="sloop-title">Sound macros</h2></div>
         <div class="panel-actions"><a class="button" href="https://isod89.github.io/sloop-fm1/webapp/editor/#library" target="_blank" rel="noreferrer">Apri Sloop</a><button class="button" id="panic" type="button">All Notes Off</button><button class="button panel-toggle" type="button" data-panel="sloop-panel" aria-expanded="true">Nascondi</button></div>
@@ -123,6 +130,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=stage-mode-4"></script>
+  <script src="app.js?v=views-1"></script>
 </body>
 </html>
