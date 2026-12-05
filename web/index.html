@@ -11,24 +11,30 @@
   <header class="topbar">
     <div class="brand-block">
       <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-      <div class="header-row">
-        <nav class="workspace-nav" aria-label="Sezioni della performance">
-          <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
-          <a href="#scene" data-view-link="scene">Scene bank</a>
-          <a href="#record" data-view-link="record">Live record</a>
-          <a href="#performance" data-view-link="performance">Performance layer</a>
-        </nav>
-        <button class="button midi-nav-button" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="midi-connect-label">Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
-      </div>
+      <div class="guide-header-label">Performance workstation</div>
     </div>
     <div class="topbar-actions">
+      <button class="button midi-nav-button" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="midi-connect-label">Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
       <a class="button header-link" href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Open Sloop editor</a>
       <a class="button header-link" href="guide.html">Guida</a>
       <span class="eyebrow">Sloop firmware · USB MIDI</span>
     </div>
   </header>
 
-  <main class="shell">
+  <div class="app-layout">
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-heading"><span class="eyebrow">Workspace</span><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Comprimi menu">‹</button></div>
+      <nav class="workspace-nav" aria-label="Sezioni della performance">
+        <a href="#sequence" data-view-link="sequence"><span class="nav-index">01</span><span class="nav-label">SLOOP sequence</span></a>
+        <a href="#scene" data-view-link="scene"><span class="nav-index">02</span><span class="nav-label">Scene bank</span></a>
+        <a href="#record" data-view-link="record"><span class="nav-index">03</span><span class="nav-label">Live record</span></a>
+        <a href="#performance" data-view-link="performance"><span class="nav-index">04</span><span class="nav-label">Performance layer</span></a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-help"><span class="eyebrow">Workflow</span><p>1. Collega FM-1<br>2. Carica MIDI<br>3. Suona o registra</p></div>
+      <div class="sidebar-footer"><span class="status-dot" id="sidebar-status-dot" aria-hidden="true"></span><span>MIDI station</span></div>
+    </aside>
+    <main class="shell">
     <div class="desktop-layout">
       <div class="desktop-sidebar">
         <section class="panel transport" aria-label="Trasporto">
@@ -133,7 +139,8 @@
       <article class="panel info-card"><p class="eyebrow">Locale</p><h2>Progetto salvato nel browser</h2><p>Il pattern viene conservato in localStorage e resta disponibile quando riapri la pagina.</p></article>
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
-  </main>
+    </main>
+  </div>
   <script src="app.js?v=views-6"></script>
 </body>
 </html>

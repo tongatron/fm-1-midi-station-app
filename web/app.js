@@ -16,6 +16,20 @@ function applyWorkspaceView() {
 }
 window.addEventListener('hashchange', applyWorkspaceView);
 applyWorkspaceView();
+const sidebarToggle = document.getElementById('sidebar-toggle');
+if (localStorage.getItem('fm1-midi-sidebar-collapsed') === 'true') {
+  document.body.classList.add('sidebar-collapsed');
+  sidebarToggle.setAttribute('aria-expanded', 'false');
+  sidebarToggle.setAttribute('aria-label', 'Espandi menu');
+  sidebarToggle.textContent = '›';
+}
+sidebarToggle.addEventListener('click', () => {
+  const collapsed = document.body.classList.toggle('sidebar-collapsed');
+  localStorage.setItem('fm1-midi-sidebar-collapsed', String(collapsed));
+  sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  sidebarToggle.setAttribute('aria-label', collapsed ? 'Espandi menu' : 'Comprimi menu');
+  sidebarToggle.textContent = collapsed ? '›' : '‹';
+});
 
 const trackNames = ['SYNTH 1', 'SYNTH 2', 'SYNTH 3', 'DRUMS'];
 const trackNotes = [60, 60, 60, 36];
@@ -134,8 +148,10 @@ const bpmInput = document.getElementById('bpm');
 const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
 const statusDot = document.getElementById('status-dot');
+const sidebarStatusDot = document.getElementById('sidebar-status-dot');
 const midiConnectButton = document.getElementById('connect-midi');
 const midiConnectLabel = document.getElementById('midi-connect-label');
+function setMidiStatusDot(connected) { [statusDot, sidebarStatusDot].forEach(dot => dot?.classList.toggle('connected', connected)); }
 function updateMidiTooltip() {
   const status = midiStatus.textContent.trim();
   const details = 'USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS';
@@ -897,7 +913,7 @@ function updateOutputs() {
   outputSelect.disabled = state.outputs.length === 0;
   liveMidiPlayButton.disabled = !state.liveMidi || !state.output;
   updateMidiInputOptions();
-  statusDot.classList.toggle('connected', !!state.output && state.output.state !== 'disconnected');
+  setMidiStatusDot(!!state.output && state.output.state !== 'disconnected');
   if (state.output) {
     midiStatus.textContent = 'FM-1 rilevata · verifica Sloop in corso…';
   } else {
@@ -969,7 +985,7 @@ async function connectMidi() {
     await verifySloopDevice();
   } catch (error) {
     midiStatus.textContent = `Accesso MIDI negato: ${error.message}`;
-    statusDot.classList.remove('connected');
+    setMidiStatusDot(false);
     updateMidiTooltip();
   }
 }
@@ -998,24 +1014,24 @@ async function disconnectMidi() {
   midiThruInput.checked = false;
   midiThruInput.disabled = true;
   midiTransposeSelect.disabled = true;
-  statusDot.classList.remove('connected');
+  setMidiStatusDot(false);
   midiStatus.textContent = 'MIDI disconnesso · nessuna porta aperta';
   updateMidiTooltip();
 }
 
 async function verifySloopDevice() {
-  if (!state.output) { midiStatus.textContent = 'FM-1 non connessa · nessuna porta MIDI disponibile'; statusDot.classList.remove('connected'); return false; }
-  statusDot.classList.add('connected');
+  if (!state.output) { midiStatus.textContent = 'FM-1 non connessa · nessuna porta MIDI disponibile'; setMidiStatusDot(false); return false; }
+  setMidiStatusDot(true);
   if (!state.sloop.link) { midiStatus.textContent = 'MIDI connesso · SysEx Sloop non disponibile'; return false; }
   try {
     state.sloop.info = parseInfo(await sloopRequest(SLOOP_CMD.INFO));
-    statusDot.classList.add('connected');
+    setMidiStatusDot(true);
     midiStatus.textContent = `FM-1 connessa · Sloop ${state.sloop.info.version} · protocollo v${state.sloop.info.proto || 0}`;
     deviceState.textContent = 'FM-1 connessa';
     deviceVersion.textContent = `Sloop ${state.sloop.info.version} verificato via SysEx`;
     return true;
   } catch (error) {
-    statusDot.classList.add('connected');
+    setMidiStatusDot(true);
     midiStatus.textContent = `Errore: FM-1 rilevata ma Sloop non risponde (${error.message})`;
     deviceState.textContent = 'Sloop non verificato';
     deviceVersion.textContent = 'Controlla Bluetooth, porta MIDI e autorizzazione SysEx';
