@@ -48,6 +48,12 @@ const performanceMacros = [
   ['PUNCH', [[2, 74], [3, 46], [12, 1], [13, 56], [15, 74]]],
   ['CLEAN', [[0, 0], [4, 0], [8, 0], [12, 0], [16, 0], [20, 0]]],
 ];
+const sloopMidiMapping = {
+  macros: new Map([[74, 'SPACE'], [71, 'DARK'], [76, 'DRIVE'], [77, 'WIDE'], [93, 'MOTION'], [18, 'AIR'], [19, 'PUNCH'], [16, 'CLEAN']]),
+  level: 82,
+  tracks: new Map([[102, 0], [103, 1], [104, 2], [105, 3]]),
+  scenes: new Map([[106, 0], [107, 1], [108, 2], [109, 3]]),
+};
 const blankPattern = () => trackNames.map(() => Array(stepCount).fill(false));
 const blankMacros = () => Object.fromEntries(performanceMacros.map(([name]) => [name, 0]));
 const blankSynthStep = () => ({ notes: [], time: 2, flags: 0, vel: 100 });
@@ -76,6 +82,7 @@ const state = {
   midiInput: null,
   midiThru: false,
   midiTranspose: 0,
+  midiMapping: 'sloop',
   output: null,
   playing: false,
   step: 0,
@@ -110,6 +117,8 @@ const outputSelect = document.getElementById('output');
 const midiInputSelect = document.getElementById('midi-input');
 const midiThruInput = document.getElementById('midi-thru');
 const midiTransposeSelect = document.getElementById('midi-transpose');
+const midiMapProfile = document.getElementById('midi-map-profile');
+const midiMapStatus = document.getElementById('midi-map-status');
 const bpmInput = document.getElementById('bpm');
 const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
@@ -636,6 +645,19 @@ function noteOffMessage(data) {
   return (data[0] & 0xf0) === 0x80 || ((data[0] & 0xf0) === 0x90 && data[2] === 0);
 }
 
+function handleMappedMidi(data, sourceInput) {
+  if (state.midiMapping !== 'sloop' || sourceInput !== state.midiInput || (data[0] & 0xf0) !== 0xb0) return;
+  const cc = data[1]; const value = data[2];
+  const macro = sloopMidiMapping.macros.get(cc);
+  if (macro) { sendMacro(macro, Math.round(value * 100 / 127)); renderMacros(); saveCurrentScene(); return; }
+  if (cc === sloopMidiMapping.level) {
+    const level = Math.round((value / 127) * 16383 - 8192);
+    deviceLevel.value = level; deviceLevelValue.textContent = String(level); scheduleDeviceWrite('mix'); return;
+  }
+  if (sloopMidiMapping.tracks.has(cc) && value > 0) { selectTrack(sloopMidiMapping.tracks.get(cc)); return; }
+  if (sloopMidiMapping.scenes.has(cc) && value > 0) { switchScene(sloopMidiMapping.scenes.get(cc)); }
+}
+
 function forwardMidiNote(data, sourceInput) {
   if (!state.midiThru || sourceInput !== state.midiInput || !state.output) return;
   const messageType = data[0] & 0xf0;
@@ -648,6 +670,7 @@ function forwardMidiNote(data, sourceInput) {
 function handleIncomingMidi(event, sourceInput = null) {
   const data = [...event.data];
   if (sourceInput === state.sloop.input && state.sloop.link) state.sloop.link.receive(data);
+  handleMappedMidi(data, sourceInput);
   forwardMidiNote(data, sourceInput);
   if (noteOnMessage(data)) { state.activeKeyboardNotes.add(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
   if (noteOffMessage(data)) { state.activeKeyboardNotes.delete(data[1]); state.keyboardHeldInput.delete(data[1]); if (state.keyboardRec && state.keyboardHeldInput.size === 0) commitKeyboardChord(); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
@@ -1155,6 +1178,12 @@ midiThruInput.addEventListener('change', () => {
   midiStatus.textContent = state.midiThru ? `MIDI THRU attivo · ${state.midiInput?.name || 'ingresso MIDI'} → FM-1` : 'MIDI THRU disattivato';
 });
 midiTransposeSelect.addEventListener('change', () => { state.midiTranspose = Number(midiTransposeSelect.value); });
+midiMapProfile.addEventListener('change', () => {
+  state.midiMapping = midiMapProfile.value;
+  const active = state.midiMapping === 'sloop';
+  midiMapStatus.textContent = active ? 'La mappatura Sloop è attiva' : 'Profilo selezionato: solo il routing delle note resta attivo';
+  midiStatus.textContent = active ? 'Mappatura Sloop · controlli MiniLab 3 attivi' : 'Mappatura controller disattivata';
+});
 document.getElementById('sync-device').addEventListener('click', syncDevice);
 document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));
 document.getElementById('synth-keyboard-view').addEventListener('click', () => setSynthView('keyboard'));

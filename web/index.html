@@ -49,6 +49,17 @@
         <div><span class="eyebrow">FM-1 device state</span><strong id="device-state">FM-1 non connessa</strong><small id="device-version">Collega FM-1 e leggi lo stato reale</small></div>
         <div class="device-controls"><label class="control">Preset <input id="device-preset" type="number" min="0" max="127" value="0"></label><label class="control">Level <input id="device-level" type="range" min="-8192" max="8191" value="0"><output id="device-level-value">0</output></label><label class="checkbox-control"><input id="device-mute" type="checkbox"> Mute</label><button class="button" id="sync-device" type="button">Leggi FM-1</button><span class="device-live-status">Modifiche inviate automaticamente</span></div>
       </div>
+      <details class="midi-map-panel" open>
+        <summary><span>MIDI mapping · MiniLab 3</span><strong>Sloop consigliata</strong></summary>
+        <div class="midi-map-toolbar"><label class="control">Profilo <select id="midi-map-profile"><option value="sloop">Sloop · FM-1 Control Room · consigliata</option><option value="generic">Generic MIDI · solo note</option><option value="daw">DAW / MCU · non mappata</option></select></label><span id="midi-map-status">La mappatura Sloop è attiva</span></div>
+        <div class="midi-map-table-wrap"><table class="midi-map-table"><thead><tr><th>Controllo MiniLab 3</th><th>MIDI</th><th>Funzione Sloop</th></tr></thead><tbody>
+          <tr><td>Encoder 1–8</td><td>CC 74, 71, 76, 77, 93, 18, 19, 16</td><td>SPACE · DARK · DRIVE · WIDE · MOTION · AIR · PUNCH · CLEAN</td></tr>
+          <tr><td>Fader 1</td><td>CC 82</td><td>Level della traccia selezionata</td></tr>
+          <tr><td>Pad 1–4</td><td>CC 102–105</td><td>Seleziona Synth 1 · Synth 2 · Synth 3 · Drums</td></tr>
+          <tr><td>Pad 5–8</td><td>CC 106–109</td><td>Richiama Scene 1 · 2 · 3 · 4</td></tr>
+          <tr><td>Tastiera</td><td>Note MIDI</td><td>Suona la traccia selezionata e alimenta REC</td></tr>
+        </tbody></table></div>
+      </details>
         </section>
 
         <section class="panel scene-panel collapsible-panel" data-view-panel="scene" aria-labelledby="scene-title">

@@ -369,6 +369,18 @@ body { font-size:14px; }
 .midi-thru-control { padding:0 8px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--text); background:var(--panel-2); }
 .midi-thru-control input { width:16px; }
 .midi-transpose-control select { min-width:54px; }
+.midi-map-panel { width:100%; margin-top:8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel-2); }
+.midi-map-panel summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 10px; cursor:pointer; color:var(--text); font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.midi-map-panel summary strong { color:var(--green); font-size:10px; text-transform:uppercase; }
+.midi-map-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 10px 8px; }
+.midi-map-toolbar .control { font-size:11px; }
+.midi-map-toolbar select { min-width:245px; }
+.midi-map-toolbar > span { color:var(--muted); font:10px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.midi-map-table-wrap { overflow:auto; padding:0 10px 10px; }
+.midi-map-table { width:100%; border-collapse:collapse; color:var(--muted); font:10px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.midi-map-table th { color:var(--accent); font-size:9px; text-align:left; text-transform:uppercase; }
+.midi-map-table th, .midi-map-table td { padding:5px 6px; border-top:1px solid var(--line); vertical-align:top; }
+.midi-map-table td:first-child { color:var(--text); white-space:nowrap; }
 @media (min-width:1200px) {
   .shell { padding:10px 16px 12px; }
   .desktop-layout { grid-template-columns:minmax(360px,.34fr) minmax(0,.66fr); gap:10px; }
@@ -376,6 +388,11 @@ body { font-size:14px; }
   .desktop-sidebar > .transport { padding:8px; }
   .desktop-sidebar > .scene-panel, .desktop-sidebar > .record-panel, .desktop-workspace > .sequencer-panel, .desktop-workspace > .sloop-panel { padding:10px; }
   .midi-input-control select { min-width:130px; max-width:160px; }
+  .midi-map-panel { margin-top:6px; }
+  .midi-map-panel summary { padding:6px 8px; }
+  .midi-map-toolbar { padding:0 8px 6px; }
+  .midi-map-toolbar select { min-width:205px; }
+  .midi-map-table-wrap { padding:0 8px 7px; }
   .desktop-sidebar > .scene-panel { flex-basis:132px; }
   .desktop-workspace > .sloop-panel { flex-basis:176px; }
   .track-bank { gap:5px; }
