@@ -16,6 +16,8 @@ function applyWorkspaceView() {
 }
 window.addEventListener('hashchange', applyWorkspaceView);
 applyWorkspaceView();
+document.body.classList.remove('sidebar-collapsed');
+localStorage.removeItem('fm1-midi-sidebar-collapsed');
 const firmwareWorkspace = document.getElementById('firmware-workspace');
 const mappingDetails = {
   'encoder-1': ['Encoder 1', 'CC 74', 'SPACE macro', 'Ruota il controllo per muovere lo spazio FX.'],
@@ -33,8 +35,8 @@ const mappingDetails = {
 function selectMappingControl(id) { const details = mappingDetails[id]; if (!details) return; document.querySelectorAll('[data-map-control]').forEach(control => control.classList.toggle('selected', control.dataset.mapControl === id)); document.getElementById('mapping-selected-name').textContent = details[0]; document.getElementById('mapping-selected-midi').textContent = details[1]; document.getElementById('mapping-selected-target').textContent = details[2]; document.getElementById('mapping-selected-help').textContent = details[3]; }
 document.querySelectorAll('[data-map-control]').forEach(control => control.addEventListener('click', () => selectMappingControl(control.dataset.mapControl)));
 selectMappingControl('encoder-1');
-firmwareWorkspace.addEventListener('change', () => { if (typeof liveMidiProfile !== 'undefined') liveMidiProfile.value = firmwareWorkspace.value; });
-document.getElementById('mapping-reset').addEventListener('click', () => { midiMapProfile.value = 'sloop'; state.midiMapping = 'sloop'; midiMapStatus.textContent = 'La mappatura Sloop è attiva'; midiStatus.textContent = 'Mappatura Sloop · controlli MiniLab 3 attivi'; });
+firmwareWorkspace.addEventListener('change', () => applyFirmwareWorkspace(firmwareWorkspace.value));
+document.getElementById('mapping-reset').addEventListener('click', () => { midiMapProfile.value = 'sloop'; state.midiMapping = 'sloop'; renderWorkspaceMapping('sloop'); midiStatus.textContent = 'Mappatura Sloop · controlli MiniLab 3 attivi'; });
 document.querySelectorAll('.firmware-card').forEach(card => card.addEventListener('click', () => { document.querySelectorAll('.firmware-card').forEach(item => item.classList.remove('active')); card.classList.add('active'); }));
 
 const trackNames = ['SYNTH 1', 'SYNTH 2', 'SYNTH 3', 'DRUMS'];
@@ -211,6 +213,34 @@ const keyboardRecButton = document.getElementById('keyboard-rec');
 const keyboardOctaveLabel = document.getElementById('keyboard-octave-label');
 const keyboardComputerKeys = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', 'o', 'l', 'p', ';', 'z', 'x', 'c', 'v', 'b', 'n', 'm'];
 let deviceWriteTimer = null;
+const mappingTableBody = document.getElementById('mapping-table-body');
+const workspaceMappingRows = {
+  sloop: [['Encoder 1–8', 'CC 74, 71, 76, 77, 93, 18, 19, 16', 'SPACE · DARK · DRIVE · WIDE · MOTION · AIR · PUNCH · CLEAN'], ['Fader 1', 'CC 82', 'Level traccia selezionata'], ['Pad 1–4', 'CC 102–105', 'Synth 1 · Synth 2 · Synth 3 · Drums'], ['Pad 5–8', 'CC 106–109', 'Scene 1–4']],
+  h1: [['Tastiera', 'Note · CH 1', 'Suona tutti gli strumenti h1'], ['Knob 1–4', 'CC 20–23', 'I quattro live knob h1'], ['Start / Stop / Clock', 'Realtime MIDI', 'Sincronizza loop e sequencer h1']],
+  amb1: [['Tastiera', 'Note · CH 1', 'Aggiunge o rimuove note dalla scala'], ['Start / Stop / Clock', 'Realtime MIDI', 'Avvia, ferma e sincronizza il garden'], ['MIDI out', 'CH 1 / 2 / 3 / 10', 'Pad · bells · bass · pulse']],
+};
+function renderWorkspaceMapping(profile) {
+  const rows = workspaceMappingRows[profile] || workspaceMappingRows.sloop;
+  mappingTableBody.replaceChildren(...rows.map(row => { const tr = document.createElement('tr'); row.forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.appendChild(td); }); return tr; }));
+  const labels = { sloop: 'La mappatura Sloop è attiva', h1: 'Mappatura h1: note su CH 1 e CC 20–23', amb1: 'Mappatura AMB-1: note e MIDI Clock', generic: 'Routing MIDI generico attivo' };
+  midiMapStatus.textContent = labels[profile] || labels.generic;
+}
+function applyFirmwareWorkspace(profile) {
+  firmwareWorkspace.value = profile;
+  localStorage.setItem('fm1-midi-firmware-workspace', profile);
+  document.body.dataset.firmware = profile;
+  const isSloop = profile === 'sloop';
+  document.querySelectorAll('[data-sloop-only], [data-sloop-nav]').forEach(element => element.classList.toggle('firmware-hidden', !isSloop));
+  if (!isSloop && ['scene', 'record', 'performance'].includes(document.body.dataset.view)) { window.location.hash = '#sequence'; }
+  document.getElementById('sequence-eyebrow').textContent = isSloop ? 'Pattern 01 · 4 tracks' : `${profile.toUpperCase()} · MIDI player`;
+  document.getElementById('pattern-title').textContent = isSloop ? 'SLOOP sequence' : 'Play MIDI track live';
+  liveMidiProfile.value = profile;
+  midiMapProfile.value = profile;
+  state.midiMapping = profile;
+  renderWorkspaceMapping(profile);
+}
+renderWorkspaceMapping('sloop');
+applyFirmwareWorkspace(localStorage.getItem('fm1-midi-firmware-workspace') || firmwareWorkspace.value || 'sloop');
 
 function clonePattern(pattern) {
   return pattern.map(track => [...track]);
@@ -1303,9 +1333,8 @@ midiThruInput.addEventListener('change', () => {
 midiTransposeSelect.addEventListener('change', () => { state.midiTranspose = Number(midiTransposeSelect.value); });
 midiMapProfile.addEventListener('change', () => {
   state.midiMapping = midiMapProfile.value;
-  const active = state.midiMapping === 'sloop';
-  midiMapStatus.textContent = active ? 'La mappatura Sloop è attiva' : 'Profilo selezionato: solo il routing delle note resta attivo';
-  midiStatus.textContent = active ? 'Mappatura Sloop · controlli MiniLab 3 attivi' : 'Mappatura controller disattivata';
+  renderWorkspaceMapping(state.midiMapping);
+  midiStatus.textContent = state.midiMapping === 'sloop' ? 'Mappatura Sloop · controlli MiniLab 3 attivi' : 'Mappatura firmware selezionata';
 });
 document.getElementById('sync-device').addEventListener('click', syncDevice);
 document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));

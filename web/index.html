@@ -28,9 +28,9 @@
       <label class="sidebar-workspace-label"><select id="firmware-workspace"><option value="sloop">Sloop · Control Room</option><option value="h1">h1 · Channel 1</option><option value="amb1">AMB-1 · Generative</option></select></label>
       <nav class="workspace-nav" aria-label="Sezioni della performance">
         <a href="#sequence" data-view-link="sequence"><span class="nav-label">SLOOP sequence</span></a>
-        <a href="#scene" data-view-link="scene"><span class="nav-label">Scene bank</span></a>
-        <a href="#record" data-view-link="record"><span class="nav-label">Live record</span></a>
-        <a href="#performance" data-view-link="performance"><span class="nav-label">Performance layer</span></a>
+        <a href="#scene" data-view-link="scene" data-sloop-nav><span class="nav-label">Scene bank</span></a>
+        <a href="#record" data-view-link="record" data-sloop-nav><span class="nav-label">Live record</span></a>
+        <a href="#performance" data-view-link="performance" data-sloop-nav><span class="nav-label">Performance layer</span></a>
         <div class="sidebar-divider"></div>
         <a href="#mapping" data-view-link="mapping"><span class="nav-label">MIDI mapping</span></a>
         <a href="#settings" data-view-link="settings"><span class="nav-label">MIDI settings</span></a>
@@ -57,7 +57,7 @@
       </div>
         </section>
 
-        <section class="panel scene-panel collapsible-panel" data-view-panel="scene" aria-labelledby="scene-title">
+        <section class="panel scene-panel collapsible-panel" data-view-panel="scene" data-sloop-only aria-labelledby="scene-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Scene bank</p><h2 id="scene-title">Cambia parte senza fermarti</h2></div>
         <div class="panel-heading-actions"><label class="control scene-name-control">Nome <input id="scene-name" value="SCENE A" maxlength="18"></label><button class="button panel-toggle" type="button" data-panel="scene-panel" aria-expanded="true">Nascondi</button></div>
@@ -67,7 +67,7 @@
       <p class="hint">Ogni scena conserva pattern e macro. La song chain passa alla scena successiva alla fine dei 16 step.</p>
         </section>
 
-        <section class="panel record-panel collapsible-panel" data-view-panel="record" aria-labelledby="record-title">
+        <section class="panel record-panel collapsible-panel" data-view-panel="record" data-sloop-only aria-labelledby="record-title">
       <div class="record-heading">
         <div><p class="eyebrow">Live record</p><h2 id="record-title">Registra dal MIDI</h2></div>
         <div class="panel-actions"><button class="button record-button" id="record" type="button" aria-pressed="false">REC</button><button class="button panel-toggle" type="button" data-panel="record-panel" aria-expanded="true">Nascondi</button></div>
@@ -87,7 +87,7 @@
 
         <section class="panel sequencer-panel" data-view-panel="sequence" aria-labelledby="pattern-title">
       <div class="panel-heading">
-        <div><p class="eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
+        <div><p class="eyebrow" id="sequence-eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
         <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
       </div>
       <div class="live-midi-toolbar" aria-label="Play MIDI track live on FM-1">
@@ -95,26 +95,26 @@
         <label class="control">Firmware <select id="live-firmware-profile"><option value="sloop">Sloop · multitraccia</option><option value="h1">h1 · canale 1</option><option value="amb1">AMB-1 · note e MIDI Clock</option><option value="generic">Generic MIDI · canali originali</option></select></label>
         <button class="button" id="live-midi-import" type="button">Carica file MIDI</button><button class="button primary" id="live-midi-play" type="button" disabled>Play MIDI live</button><button class="button" id="live-midi-stop" type="button" disabled>Stop live</button><span class="live-midi-status" id="live-midi-status">Carica un .mid per preparare la riproduzione.</span>
       </div>
-      <div class="track-bank" id="track-bank" aria-label="Sloop tracks"></div>
-      <div class="sequence-context"><span class="eyebrow">Editing track</span><strong id="selected-track-label">1 · SYNTH 1 · SYNTH STEPS</strong></div>
-      <div class="synth-view-toolbar" id="synth-view-toolbar" aria-label="Vista synth">
+      <div class="track-bank" id="track-bank" data-sloop-only aria-label="Sloop tracks"></div>
+      <div class="sequence-context" data-sloop-only><span class="eyebrow">Editing track</span><strong id="selected-track-label">1 · SYNTH 1 · SYNTH STEPS</strong></div>
+      <div class="synth-view-toolbar" id="synth-view-toolbar" data-sloop-only aria-label="Vista synth">
         <div class="view-switch"><button class="button active" id="synth-grid-view" type="button">Griglia</button><button class="button" id="synth-keyboard-view" type="button">Tastiera</button></div>
         <div class="keyboard-actions"><button class="button" id="keyboard-oct-down" type="button">OCT−</button><span id="keyboard-octave-label">OCT 3</span><button class="button" id="keyboard-oct-up" type="button">OCT+</button><span id="keyboard-step-label">Step 01 selezionato</span><button class="button" id="keyboard-rec" type="button" aria-pressed="false">REC tastiera</button></div>
       </div>
-      <div class="keyboard-editor" id="keyboard-editor" hidden>
+      <div class="keyboard-editor" id="keyboard-editor" data-sloop-only hidden>
         <div class="keyboard-step-bank" id="keyboard-step-bank" aria-label="Step da modificare"></div>
         <div class="piano-wrap"><div class="piano" id="piano" aria-label="Tastiera synth"></div></div>
         <p class="hint">La tastiera mostra due ottave. Usa OCT−/OCT+ o i tasti del computer da A per suonare. Seleziona uno step e tocca i tasti per aggiungere o rimuovere note; con REC tastiera attivo, suona una nota o un accordo MIDI.</p>
       </div>
-      <div class="grid-wrap"><div class="step-grid" id="step-grid" aria-label="Griglia sequencer Sloop"></div></div>
-      <div class="step-editor" id="step-editor"></div>
-      <div class="device-params" id="device-params"></div>
-      <p class="hint">SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
+      <div class="grid-wrap" data-sloop-only><div class="step-grid" id="step-grid" aria-label="Griglia sequencer Sloop"></div></div>
+      <div class="step-editor" id="step-editor" data-sloop-only></div>
+      <div class="device-params" id="device-params" data-sloop-only></div>
+      <p class="hint" data-sloop-only>SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
         </section>
 
         <section class="panel mapping-panel" id="mapping-panel" data-view-panel="mapping" aria-labelledby="mapping-title">
           <div class="panel-heading"><div><p class="eyebrow">MIDI mapping</p><h2 id="mapping-title">Controller map</h2></div><div class="panel-actions"><button class="button" id="mapping-reset" type="button">Ripristina Sloop</button><button class="button panel-toggle" type="button" data-panel="mapping-panel" aria-expanded="true">Nascondi</button></div></div>
-          <div class="mapping-toolbar"><label class="control">Profilo <select id="midi-map-profile"><option value="sloop">Sloop · FM-1 Control Room · consigliata</option><option value="generic">Generic MIDI · solo note</option><option value="daw">DAW / MCU · non mappata</option></select></label><span id="midi-map-status">La mappatura Sloop è attiva</span></div>
+          <div class="mapping-toolbar"><label class="control">Profilo <select id="midi-map-profile"><option value="sloop">Sloop · FM-1 Control Room · consigliata</option><option value="h1">h1 · CH 1 + CC 20–23</option><option value="amb1">AMB-1 · Note + MIDI Clock</option><option value="generic">Generic MIDI · solo note</option></select></label><span id="midi-map-status">La mappatura Sloop è attiva</span></div>
           <div class="mapping-layout">
             <div class="mapping-stage">
               <div class="mapping-device-label"><span class="eyebrow">MINILAB 3</span><strong>Controller input</strong></div>
@@ -135,7 +135,7 @@
             </div>
             <aside class="mapping-inspector"><span class="eyebrow">Selected control</span><h3 id="mapping-selected-name">Encoder 1</h3><div class="mapping-inspector-row"><span>MIDI message</span><strong id="mapping-selected-midi">CC 74</strong></div><div class="mapping-inspector-row"><span>Sloop target</span><strong id="mapping-selected-target">SPACE macro</strong></div><div class="mapping-meter"><span style="width:68%"></span></div><p id="mapping-selected-help">Ruota il controllo per muovere il macro selezionato. Il valore viene trasmesso sul canale FX.</p></aside>
           </div>
-          <div class="midi-map-table-wrap"><table class="midi-map-table"><thead><tr><th>Controllo</th><th>MIDI</th><th>Destinazione Sloop</th></tr></thead><tbody><tr><td>Encoder 1–8</td><td>CC 74, 71, 76, 77, 93, 18, 19, 16</td><td>SPACE · DARK · DRIVE · WIDE · MOTION · AIR · PUNCH · CLEAN</td></tr><tr><td>Fader 1</td><td>CC 82</td><td>Level traccia selezionata</td></tr><tr><td>Pad 1–4</td><td>CC 102–105</td><td>Synth 1 · Synth 2 · Synth 3 · Drums</td></tr><tr><td>Pad 5–8</td><td>CC 106–109</td><td>Scene 1–4</td></tr></tbody></table></div>
+          <div class="midi-map-table-wrap"><table class="midi-map-table"><thead><tr><th>Controllo</th><th>MIDI</th><th>Destinazione</th></tr></thead><tbody id="mapping-table-body"></tbody></table></div>
         </section>
 
         <section class="panel settings-panel" id="settings-panel" data-view-panel="settings" aria-labelledby="settings-title">
@@ -143,7 +143,7 @@
           <div class="settings-grid"><div class="settings-card"><span class="eyebrow">PORTS</span><h3>Connessioni</h3><label class="control">Ingresso MIDI <select id="midi-input" disabled><option>Nessuna tastiera</option></select></label><label class="control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label><label class="control checkbox-control"><input id="midi-thru" type="checkbox" disabled> MIDI THRU</label><p class="hint">Scegli una tastiera come ingresso e FM‑1 come uscita. MIDI THRU inoltra note e velocity.</p></div><div class="settings-card"><span class="eyebrow">CHANNELS</span><h3>Canali e trasposizione</h3><label class="control">Input CH <select id="note-channel"></select></label><label class="control">FX CH <select id="fx-channel"></select></label><label class="control">Ottava <select id="midi-transpose" disabled><option value="-24">-2</option><option value="-12">-1</option><option value="0" selected>0</option><option value="12">+1</option><option value="24">+2</option></select></label><p class="hint">I profili firmware possono usare canali diversi. Il player live applica il profilo selezionato.</p></div><div class="settings-card"><span class="eyebrow">FIRMWARE</span><h3>Workspace attivo</h3><div class="firmware-cards"><button type="button" class="firmware-card active"><strong>Sloop</strong><span>4 track · SysEx</span></button><button type="button" class="firmware-card"><strong>h1</strong><span>CH 1 · CC 20–23</span></button><button type="button" class="firmware-card"><strong>AMB‑1</strong><span>Note · Clock</span></button></div></div></div>
         </section>
 
-        <section class="panel sloop-panel collapsible-panel" data-view-panel="performance" aria-labelledby="sloop-title">
+        <section class="panel sloop-panel collapsible-panel" data-view-panel="performance" data-sloop-only aria-labelledby="sloop-title">
       <div class="panel-heading">
         <div><p class="eyebrow">Performance layer</p><h2 id="sloop-title">Sound macros</h2></div>
         <div class="panel-actions"><a class="button" href="https://isod89.github.io/sloop-fm1/webapp/editor/#library" target="_blank" rel="noreferrer">Apri Sloop</a><button class="button" id="panic" type="button">All Notes Off</button><button class="button panel-toggle" type="button" data-panel="sloop-panel" aria-expanded="true">Nascondi</button></div>

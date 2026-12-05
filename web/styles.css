@@ -354,6 +354,7 @@ body.sidebar-collapsed .nav-index { font-size:11px; }
 .sidebar-connect:hover { border-color:var(--text); background:#24496d; }
 .sidebar-workspace-label { display:grid; gap:6px; padding:0 6px; }
 .sidebar-workspace-label select { width:100%; min-width:0; font-size:10px; }
+.firmware-hidden { display:none !important; }
 .mapping-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel-2); }
 .mapping-toolbar > span { color:var(--muted); font:11px ui-monospace,SFMono-Regular,Menlo,monospace; }
 .mapping-layout { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:12px; }
