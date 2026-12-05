@@ -58,6 +58,10 @@ select { min-width:68px; }
 .song-chain select { width:100%; min-width:0; }
 .sequencer-panel { margin-top:16px; padding:24px; }
 .panel-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.panel-heading-actions { display:flex; align-items:center; gap:8px; }
+.panel-toggle { color:var(--muted); }
+.collapsible-panel.collapsed > :not(.panel-heading):not(.record-heading) { display:none; }
+.record-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
 .panel-actions { display:flex; gap:8px; }
 .track-bank { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:18px; }
 .track-button { display:flex; align-items:center; gap:10px; min-height:54px; padding:7px 10px; border:1px solid var(--line); border-top:3px solid var(--track-color); border-radius:7px; color:var(--muted); background:var(--panel-2); text-align:left; }
@@ -143,35 +147,60 @@ select { min-width:68px; }
 @media (max-width:780px) { .hero { display:block; } .connection-card { margin-top:24px; min-width:0; } .transport { flex-wrap:wrap; } .output-control { margin-left:0; } .step-readout { margin-left:auto; } .info-grid { grid-template-columns:1fr; } .fx-grid { grid-template-columns:1fr 1fr; } .record-status { width:100%; margin-left:0; } .panel-heading { align-items:flex-start; flex-direction:column; } .scene-bank { grid-template-columns:repeat(2, 1fr); width:100%; } .song-row { align-items:flex-start; flex-direction:column; } .song-chain { grid-template-columns:repeat(4, 1fr); width:100%; } .track-bank { grid-template-columns:repeat(2, 1fr); } .sequence-context { flex-direction:column; gap:2px; } .device-strip { align-items:stretch; flex-direction:column; } .device-controls { align-items:stretch; } .synth-view-toolbar { align-items:stretch; flex-direction:column; } .keyboard-step-bank { grid-template-columns:repeat(8, 1fr); } .ble-guide-grid { grid-template-columns:1fr; } }
 @media (min-width:1200px) {
   html, body { height:100%; overflow:hidden; }
-  .topbar { height:64px; padding-top:12px; padding-bottom:12px; }
-  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto auto minmax(0,1fr); gap:12px; height:calc(100vh - 64px); max-width:none; padding:16px 24px 20px; overflow:hidden; }
-  .hero { min-height:72px; margin:0; }
-  .hero h1 { font-size:clamp(34px,4vw,52px); }
-  .intro { max-width:760px; font-size:18px; }
-  .connection-card { min-width:360px; padding:10px 12px; }
-  .ble-guide { max-height:46px; margin:0; overflow:hidden; }
-  .ble-guide summary { padding:10px 14px; }
+  body { font-size:14px; }
+  .topbar { height:56px; padding:9px max(20px, calc((100vw - 1440px) / 2)); }
+  .brand { gap:9px; font-size:14px; }
+  .mark { width:30px; height:30px; border-radius:7px; }
+  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto auto minmax(0,1fr); gap:9px; height:calc(100vh - 56px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
+  .hero { min-height:58px; margin:0; gap:20px; }
+  .hero .eyebrow { font-size:10px; }
+  .hero h1 { font-size:clamp(28px,3vw,42px); }
+  .intro { max-width:760px; font-size:16px; line-height:1.3; }
+  .connection-card { min-width:330px; padding:8px 10px; gap:9px; }
+  .connection-card small { font-size:11px; }
+  .ble-guide { max-height:40px; margin:0; overflow:hidden; }
+  .ble-guide summary { padding:8px 12px; font-size:13px; }
+  .button { min-height:34px; padding:0 10px; font-size:13px; }
+  input, select { min-height:32px; padding:0 8px; font-size:13px; }
+  input { width:64px; }
+  select { min-width:58px; }
+  h2 { font-size:20px; }
+  .eyebrow { font-size:10px; }
+  .control { gap:6px; font-size:12px; }
+  .panel-heading, .record-heading { gap:12px; margin-bottom:9px; }
+  .panel-heading-actions { gap:6px; }
+  .panel-toggle { min-width:72px; }
   .desktop-layout { display:grid; grid-template-columns:minmax(420px,.38fr) minmax(0,.62fr); gap:16px; min-height:0; }
   .desktop-sidebar, .desktop-workspace { display:flex; flex-direction:column; min-width:0; min-height:0; gap:12px; overflow:hidden; }
   .desktop-sidebar > .panel, .desktop-workspace > .panel { margin:0; min-width:0; }
-  .desktop-sidebar > .transport { flex:0 0 auto; padding:10px; gap:8px; }
-  .desktop-sidebar > .scene-panel { flex:0 1 160px; min-height:0; padding:14px; overflow:auto; }
-  .desktop-sidebar > .record-panel { flex:1 1 130px; min-height:110px; padding:14px; overflow:auto; }
-  .desktop-workspace > .sequencer-panel { flex:1 1 0; min-height:0; padding:16px; overflow:auto; }
-  .desktop-workspace > .sloop-panel { flex:0 0 220px; padding:16px; overflow:auto; }
-  .panel-heading { margin-bottom:12px; }
-  .transport .device-strip { margin:.25rem 0 0; padding:.65rem; }
+  .desktop-sidebar > .transport { flex:0 0 auto; padding:9px; gap:7px; }
+  .desktop-sidebar > .scene-panel { flex:0 1 140px; min-height:0; padding:11px; overflow:auto; }
+  .desktop-sidebar > .record-panel { flex:1 1 110px; min-height:96px; padding:11px; overflow:auto; }
+  .desktop-workspace > .sequencer-panel { flex:1 1 0; min-height:0; padding:13px; overflow:auto; }
+  .desktop-workspace > .sloop-panel { flex:0 0 190px; padding:13px; overflow:auto; }
+  .transport .device-strip { margin:.2rem 0 0; padding:.55rem; gap:.6rem; }
+  .device-strip strong { font-size:14px; }
+  .device-strip small { font-size:11px; }
+  .device-controls { gap:.5rem; }
+  .device-controls input[type=range] { width:7rem; }
   .scene-panel .song-row { margin-top:10px; }
-  .scene-panel .hint, .record-panel .hint, .sequencer-panel > .hint { margin-top:10px; }
-  .record-controls { gap:8px; margin-top:10px; }
+  .scene-button { min-height:42px; }
+  .song-row { gap:8px; }
+  .song-chain { grid-template-columns:repeat(8, minmax(48px,1fr)); gap:5px; }
+  .scene-panel .hint, .record-panel .hint, .sequencer-panel > .hint { margin-top:8px; font-size:11px; }
+  .record-controls { gap:6px; margin-top:8px; }
   .record-status { width:100%; margin-left:0; }
-  .sequencer-panel .track-bank { margin-bottom:10px; }
-  .sequencer-panel .track-button { min-height:46px; }
-  .sequencer-panel .synth-view-toolbar { margin:.7rem 0 .55rem; padding:8px; }
+  .sequencer-panel .track-bank { margin-bottom:8px; gap:6px; }
+  .sequencer-panel .track-button { min-height:42px; padding:5px 8px; }
+  .sequencer-panel .track-button small { font-size:10px; }
+  .sequencer-panel .synth-view-toolbar { margin:.55rem 0 .45rem; padding:6px; }
+  .keyboard-actions, .view-switch { gap:5px; }
+  .keyboard-actions span { font-size:.8rem; }
   .sequencer-panel .step-editor { margin-top:10px; }
   .sequencer-panel .device-params { margin-top:.6rem; }
-  .sloop-panel .section-intro { margin-bottom:10px; }
+  .sloop-panel .section-intro { margin-bottom:8px; font-size:12px; }
   .sloop-panel .fx-grid { grid-template-columns:repeat(4, minmax(110px,1fr)); gap:8px; }
-  .sloop-panel .macro-card { min-height:104px; padding:10px; }
+  .sloop-panel .macro-card { min-height:88px; padding:8px; }
+  .sloop-panel .macro-card h3 { font-size:12px; }
   .info-grid { display:none; }
 }

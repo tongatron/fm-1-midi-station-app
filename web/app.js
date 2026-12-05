@@ -1045,6 +1045,14 @@ document.getElementById('panic').addEventListener('click', () => {
   for (let channel = 0; channel < 16; channel += 1) send([0xb0 | channel, 123, 0]);
   midiStatus.textContent = state.output ? 'Sloop: All Notes Off inviato' : 'Nessuna porta MIDI selezionata';
 });
+document.querySelectorAll('.panel-toggle').forEach(button => {
+  button.addEventListener('click', () => {
+    const panel = document.getElementById(button.dataset.panel);
+    const collapsed = panel.classList.toggle('collapsed');
+    button.textContent = collapsed ? 'Mostra' : 'Nascondi';
+    button.setAttribute('aria-expanded', String(!collapsed));
+  });
+});
 recordButton.addEventListener('click', startRecording);
 recordModeSelect.addEventListener('change', () => { state.recordMode = recordModeSelect.value; });
 recordTrackSelect.addEventListener('change', () => { state.recordTrack = Number(recordTrackSelect.value); });
