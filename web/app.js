@@ -108,6 +108,15 @@ const bpmInput = document.getElementById('bpm');
 const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
 const statusDot = document.getElementById('status-dot');
+const midiConnectButton = document.getElementById('connect-midi');
+function updateMidiTooltip() {
+  const status = midiStatus.textContent.trim();
+  const details = 'USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS';
+  midiConnectButton.title = `${status} · ${details}`;
+  midiConnectButton.setAttribute('aria-label', `Connetti MIDI · ${status}`);
+}
+new MutationObserver(updateMidiTooltip).observe(midiStatus, { childList: true, characterData: true, subtree: true });
+updateMidiTooltip();
 const noteChannelSelect = document.getElementById('note-channel');
 const fxChannelSelect = document.getElementById('fx-channel');
 const fxGrid = document.getElementById('fx-grid');

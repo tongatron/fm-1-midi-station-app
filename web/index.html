@@ -5,31 +5,26 @@
   <meta name="viewport" content="width=1200, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=views-3">
+  <link rel="stylesheet" href="styles.css?v=views-4">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-block">
       <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-      <nav class="workspace-nav" aria-label="Sezioni della performance">
-        <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
-        <a href="#scene" data-view-link="scene">Scene bank</a>
-        <a href="#record" data-view-link="record">Live record</a>
-        <a href="#performance" data-view-link="performance">Performance layer</a>
-        <button class="button midi-nav-button" id="connect-midi" type="button">Connetti MIDI</button>
-      </nav>
+      <div class="header-row">
+        <nav class="workspace-nav" aria-label="Sezioni della performance">
+          <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
+          <a href="#scene" data-view-link="scene">Scene bank</a>
+          <a href="#record" data-view-link="record">Live record</a>
+          <a href="#performance" data-view-link="performance">Performance layer</a>
+        </nav>
+        <button class="button midi-nav-button" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span>Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
+      </div>
     </div>
     <span class="eyebrow">Sloop firmware · USB MIDI</span>
   </header>
 
   <main class="shell">
-    <section class="hero">
-      <div class="connection-card">
-        <span class="status-dot" id="status-dot"></span>
-        <div><strong id="midi-status">FM-1 non connessa</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
-      </div>
-    </section>
-
     <div class="desktop-layout">
       <div class="desktop-sidebar">
         <section class="panel transport" aria-label="Trasporto">
@@ -116,6 +111,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=views-3"></script>
+  <script src="app.js?v=views-4"></script>
 </body>
 </html>
