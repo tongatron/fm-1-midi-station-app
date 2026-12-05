@@ -325,3 +325,55 @@ body.demo-page { min-width:1200px; height:auto; min-height:100%; overflow:auto; 
 .demo-review { display:grid; grid-template-columns:280px 1fr; gap:20px; margin-top:40px; padding:18px; border:1px solid var(--line); background:var(--panel); }.demo-review h2 { margin:4px 0 0; font-size:20px; }
 .review-points { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }.review-points span { padding:8px 10px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted); font-size:12px; }
 @media (max-width:1000px){ .proposal-grid{grid-template-columns:1fr;} .demo-review{grid-template-columns:1fr;} }
+
+/* FM-1 Control Room: the selected direction for the complete product UI. */
+:root { --radius-sm:4px; --radius-md:6px; }
+body { font-size:14px; }
+.button, input, select, .panel, .workspace-nav, .device-strip, .scene-button, .track-button, .macro-card, .synth-view-toolbar, .piano-wrap, .param-control { border-radius:var(--radius-sm); }
+.button, input, select { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.button { min-height:36px; padding:0 12px; font-size:12px; letter-spacing:.01em; }
+.topbar { padding:12px max(20px, calc((100vw - 1440px) / 2)); gap:16px; }
+.brand { font-size:15px; }
+.brand-block { gap:6px; }
+.header-row { gap:8px; }
+.workspace-nav { gap:3px; padding:3px; border-radius:var(--radius-sm); }
+.workspace-nav a { padding:7px 10px; border-radius:var(--radius-sm); font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.04em; text-transform:uppercase; }
+.topbar-actions { gap:5px; }
+.topbar-actions .header-link { min-height:30px; height:30px; padding:0 9px; font-size:11px; }
+.eyebrow { font-size:10px; letter-spacing:.15em; }
+.panel { background:var(--panel); }
+.panel-heading { margin-bottom:14px; }
+.panel-heading h2, .record-heading h2 { font-size:18px; }
+.transport-actions, .panel-actions, .record-controls { gap:6px; }
+.transport > .device-strip { margin-top:3px; }
+.device-strip { min-height:58px; margin:10px 0 0; padding:8px 10px; border-radius:var(--radius-sm); }
+.device-strip strong { font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.device-strip small, .device-live-status { font-size:10px; }
+.device-controls { gap:6px; }
+.scene-button, .track-button { border-radius:var(--radius-sm); }
+.scene-button { min-height:44px; font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.track-button { min-height:48px; padding:6px 8px; }
+.track-number { width:26px; height:26px; font-size:12px; }
+.track-button strong { font-size:12px; }
+.track-button small { font-size:10px; }
+.sequencer-panel, .scene-panel, .record-panel, .sloop-panel { padding:16px; }
+.synth-view-toolbar { padding:8px; }
+.step-grid { gap:5px; }
+.step { min-height:48px; border-radius:var(--radius-sm); }
+.synth-step { font-size:10px; }
+.drum-step { min-height:30px; }
+.step-editor-table { font:11px ui-monospace,SFMono-Regular,Menlo,monospace; }
+.macro-card { min-height:106px; padding:11px; }
+.macro-card h3 { font-size:12px; }
+@media (min-width:1200px) {
+  .shell { padding:10px 16px 12px; }
+  .desktop-layout { grid-template-columns:minmax(360px,.34fr) minmax(0,.66fr); gap:10px; }
+  .desktop-sidebar, .desktop-workspace { gap:10px; }
+  .desktop-sidebar > .transport { padding:8px; }
+  .desktop-sidebar > .scene-panel, .desktop-sidebar > .record-panel, .desktop-workspace > .sequencer-panel, .desktop-workspace > .sloop-panel { padding:10px; }
+  .desktop-sidebar > .scene-panel { flex-basis:132px; }
+  .desktop-workspace > .sloop-panel { flex-basis:176px; }
+  .track-bank { gap:5px; }
+  .sequencer-panel .track-button { min-height:40px; padding:4px 6px; }
+  .sequencer-panel .step-editor { margin-top:7px; }
+}
