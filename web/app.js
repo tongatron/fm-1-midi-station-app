@@ -600,7 +600,25 @@ function highlightStep() {
 }
 
 function send(message) {
-  if (state.output) state.output.send(message);
+  if (!state.output || state.output.state === 'disconnected') {
+    if (state.playing) {
+      state.playing = false;
+      window.clearInterval(state.timer);
+      window.clearInterval(state.clockTimer);
+      state.timer = null;
+      state.clockTimer = null;
+    }
+    return false;
+  }
+  try { state.output.send(message); return true; } catch (error) {
+    state.playing = false;
+    window.clearInterval(state.timer);
+    window.clearInterval(state.clockTimer);
+    state.timer = null;
+    state.clockTimer = null;
+    midiStatus.textContent = `MIDI interrotto: ${error.message}`;
+    return false;
+  }
 }
 
 function setRecordStatus(message) {
@@ -886,6 +904,14 @@ function refreshMidiPorts() {
 }
 
 async function handleMidiStateChange() {
+  const disconnectedOutput = state.output?.state === 'disconnected';
+  if (disconnectedOutput) {
+    state.playing = false;
+    window.clearInterval(state.timer);
+    window.clearInterval(state.clockTimer);
+    state.timer = null;
+    state.clockTimer = null;
+  }
   refreshMidiPorts();
   if (state.output) { setupSloopLink(); await verifySloopDevice(); }
 }
@@ -1078,6 +1104,7 @@ async function importMidiFile(file) {
 }
 
 document.getElementById('connect-midi').addEventListener('click', connectMidi);
+window.addEventListener('beforeunload', () => { if (state.output && state.output.state !== 'disconnected') { try { state.output.send([0xfc]); for (let channel = 0; channel < 16; channel += 1) state.output.send([0xb0 | channel, 123, 0]); } catch (error) { /* port already closed */ } } });
 document.getElementById('play').addEventListener('click', start);
 document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); });
 document.getElementById('clear').addEventListener('click', () => { stop(); state.synthSteps = Array.from({ length: 3 }, blankSynthSteps); state.drumSteps = blankDrumSteps(); saveCurrentScene(); renderGrid(); });
