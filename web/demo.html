@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1200, initial-scale=1">
+  <title>UI Review · FM-1 MIDI Station</title>
+  <meta name="description" content="Tre proposte di interfaccia dark per FM-1 MIDI Station.">
+  <link rel="stylesheet" href="styles.css?v=ui-demo-1">
+</head>
+<body class="demo-page">
+  <header class="topbar">
+    <div class="brand-block">
+      <a class="brand" href="index.html"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+      <div class="guide-header-label">UI review · demo</div>
+    </div>
+    <div class="topbar-actions">
+      <a class="button header-link" href="index.html#sequence">Apri app</a>
+      <a class="button header-link" href="guide.html">Guida</a>
+    </div>
+  </header>
+
+  <main class="demo-shell">
+    <section class="demo-intro">
+      <p class="eyebrow">Tre direzioni da valutare</p>
+      <h1>Una console più compatta,<br>più precisa, più suonabile.</h1>
+      <p>Le proposte prendono spunto da PatternMachine: pannelli squadrati, font monospaziato per dati e step, gerarchia forte e meno spazio sprecato.</p>
+    </section>
+
+    <section class="proposal-grid" aria-label="Proposte di interfaccia">
+      <article class="proposal proposal-sp">
+        <header class="proposal-head"><div class="proposal-badge">A</div><div><p class="eyebrow">Console hardware</p><h2>SP-1200 Console</h2><p>Materica, ritmica, con la griglia al centro.</p></div><button class="button demo-select" type="button">Scegli</button></header>
+        <div class="demo-frame">
+          <div class="demo-frame-top"><strong>FM-1 MIDI STATION</strong><span>PROJECT 01</span><b>● CONNECTED</b></div>
+          <div class="demo-tabs"><span class="active">SEQUENCE</span><span>SCENES</span><span>REC</span><span>FX</span></div>
+          <div class="demo-transport"><button class="active">▶ PLAY</button><button>STOP</button><label>BPM <b>120</b></label><span>STEP 04 / 16</span></div>
+          <div class="demo-content"><aside class="demo-rail"><small>TRACKS</small><b class="selected">01 SYNTH 1</b><b>02 SYNTH 2</b><b>03 SYNTH 3</b><b>04 DRUMS</b><hr><small>SCENES</small><b>01 INTRO</b><b>02 VERSE</b><b>03 CHORUS</b></aside><section class="demo-main"><div class="demo-main-head"><small>SEQUENCE · SYNTH 1</small><b>IMPORT MIDI</b></div><div class="demo-ruler">01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16</div><div class="demo-row"><strong>KICK</strong><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="demo-row"><strong>NOTE</strong><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="demo-row"><strong>VEL</strong><span class="level"></span><span class="level short"></span><span class="level"></span></div></section></div>
+        </div>
+        <footer class="proposal-foot"><strong>Pro:</strong> identità musicale forte, ottima per editing ritmico. <strong>Rischio:</strong> meno neutra per i synth polifonici.</footer>
+      </article>
+
+      <article class="proposal proposal-github selected">
+        <header class="proposal-head"><div class="proposal-badge">B</div><div><p class="eyebrow">Utility workstation</p><h2>FM-1 Control Room</h2><p>La direzione più vicina all’app attuale.</p></div><button class="button demo-select" type="button">Scelta attuale</button></header>
+        <div class="demo-frame">
+          <div class="demo-frame-top"><strong>FM-1 MIDI Station</strong><span>SCENE 01</span><b>● FM-1 CONNECTED</b></div>
+          <div class="demo-tabs"><span class="active">SLOOP SEQUENCE</span><span>SCENE BANK</span><span>LIVE RECORD</span><span>PERFORMANCE</span></div>
+          <div class="demo-transport"><button class="active">Play</button><button>Stop</button><button>Azzera</button><label>BPM <b>120</b></label><label>MIDI <b>FM-1</b></label><span>STEP 04 / 16</span></div>
+          <div class="demo-content"><aside class="demo-rail"><small>EDITING TRACK</small><b class="selected">SYNTH 1</b><b>SYNTH 2</b><b>SYNTH 3</b><b>DRUMS</b><hr><small>DEVICE STATE</small><span>Preset 15</span><span>Level 768</span><span>Mute off</span></aside><section class="demo-main"><div class="demo-main-head"><small>SLOOP SEQUENCE · 4 TRACKS</small><div><b>Importa MIDI</b><b>Salva</b></div></div><div class="demo-ruler">01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16</div><div class="demo-row"><strong>SYNTH 1</strong><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div><div class="demo-row"><strong>SYNTH 2</strong><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="demo-editor-line"><span>NOTE / ACCORDO</span><b>D2 · E2 · F#2</b><span>VEL</span><b>100</b></div></section></div>
+        </div>
+        <footer class="proposal-foot"><strong>Pro:</strong> leggibile, coerente con Sloop e facile da estendere. <strong>Rischio:</strong> meno carattere hardware.</footer>
+      </article>
+
+      <article class="proposal proposal-stage">
+        <header class="proposal-head"><div class="proposal-badge">C</div><div><p class="eyebrow">Live performance</p><h2>Stage Performance</h2><p>Trasporto, scene e macro sempre a portata.</p></div><button class="button demo-select" type="button">Scegli</button></header>
+        <div class="demo-frame">
+          <div class="demo-frame-top"><strong>FM-1 / LIVE SET</strong><span>CHORUS</span><b>● READY</b></div>
+          <div class="demo-tabs"><span class="active">LIVE</span><span>ARRANGEMENT</span><span>REC</span><span>SOUNDS</span></div>
+          <div class="demo-transport"><button class="active">▶ PLAY</button><button>■ STOP</button><label>BPM <b>128</b></label><button class="scene-live">SCENE 03 · CHORUS</button></div>
+          <div class="demo-content"><aside class="demo-rail"><small>SCENE BANK</small><b>01 INTRO</b><b>02 VERSE</b><b class="selected">03 CHORUS</b><b>04 BREAK</b><hr><small>MACROS</small><span>SPACE</span><span>DRIVE</span><span>WIDE</span></aside><section class="demo-main"><div class="demo-main-head"><small>PERFORMANCE LAYER</small><b>ALL NOTES OFF</b></div><div class="macro-grid"><div><b>SPACE</b><span></span></div><div><b>DARK</b><span class="half"></span></div><div><b>DRIVE</b><span class="high"></span></div><div><b>WIDE</b><span class="high"></span></div></div><div class="demo-big-step"><small>NOW PLAYING</small><strong>STEP 04</strong><span>D2 · E2 · F#2</span></div></section></div>
+        </div>
+        <footer class="proposal-foot"><strong>Pro:</strong> ideale sul palco, riduce la complessità durante il live. <strong>Rischio:</strong> richiede una seconda vista per l’editing profondo.</footer>
+      </article>
+    </section>
+
+    <section class="demo-review"><div><p class="eyebrow">Criteri di scelta</p><h2>Cosa valutare insieme</h2></div><div class="review-points"><span>leggibilità a distanza</span><span>rapidità di editing</span><span>identità Sloop</span><span>uso sul palco</span></div></section>
+  </main>
+  <script>
+    document.querySelectorAll('.demo-select').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.proposal').forEach(card => card.classList.remove('selected'));
+      document.querySelectorAll('.demo-select').forEach(item => { item.textContent = 'Scegli'; });
+      const card = button.closest('.proposal');
+      card.classList.add('selected');
+      button.textContent = 'Scelta attuale';
+    }));
+  </script>
+</body>
+</html>
