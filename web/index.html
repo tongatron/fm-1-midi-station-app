@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=1200, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=views-2">
+  <link rel="stylesheet" href="styles.css?v=views-3">
 </head>
 <body>
   <header class="topbar">
@@ -16,6 +16,7 @@
         <a href="#scene" data-view-link="scene">Scene bank</a>
         <a href="#record" data-view-link="record">Live record</a>
         <a href="#performance" data-view-link="performance">Performance layer</a>
+        <button class="button midi-nav-button" id="connect-midi" type="button">Connetti MIDI</button>
       </nav>
     </div>
     <span class="eyebrow">Sloop firmware · USB MIDI</span>
@@ -23,14 +24,9 @@
 
   <main class="shell">
     <section class="hero">
-      <div>
-        <p class="eyebrow">Browser sequencer</p>
-        <p class="intro">Sequencer e performance companion per suonare FM-1 e portare i suoni creati in Sloop sul palco.</p>
-      </div>
       <div class="connection-card">
         <span class="status-dot" id="status-dot"></span>
         <div><strong id="midi-status">FM-1 non connessa</strong><small>USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS</small></div>
-        <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
       </div>
     </section>
 
@@ -120,6 +116,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=views-2"></script>
+  <script src="app.js?v=views-3"></script>
 </body>
 </html>

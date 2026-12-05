@@ -144,9 +144,10 @@ select { min-width:68px; }
 .keyboard-rec.recording { border-color:#f85149; color:#fff; background:#da3633; }
 .desktop-layout, .desktop-sidebar, .desktop-workspace { display:contents; }
 .workspace-nav { display:flex; align-items:center; gap:6px; margin:0; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
-.topbar .workspace-nav { width:min(700px, calc(100vw - 48px)); }
+.topbar .workspace-nav { width:min(920px, calc(100vw - 48px)); }
 .workspace-nav a { flex:1; padding:8px 12px; border-radius:7px; color:var(--muted); font-size:13px; font-weight:800; text-align:center; text-decoration:none; }
 .workspace-nav a:hover, .workspace-nav a.active { color:var(--text); background:var(--accent-soft); }
+.midi-nav-button { flex:0 0 auto; white-space:nowrap; }
 body[data-view] [data-view-panel] { display:none; }
 body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"] [data-view-panel="scene"], body[data-view="record"] [data-view-panel="record"], body[data-view="performance"] [data-view-panel="performance"] { display:block; }
 @media (max-width:980px) { .fx-grid { grid-template-columns:repeat(2, minmax(150px, 1fr)); } }
@@ -160,6 +161,8 @@ body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"]
   .mark { width:30px; height:30px; border-radius:7px; }
   .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:9px; height:calc(100vh - 92px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
   .hero { min-height:58px; margin:0; gap:20px; }
+  .hero { justify-content:flex-end; }
+  .hero .connection-card { width:100%; min-width:0; justify-content:flex-start; padding:6px 9px; }
   .hero .eyebrow { font-size:10px; }
   .hero h1 { font-size:clamp(28px,3vw,42px); }
   .intro { max-width:760px; font-size:16px; line-height:1.3; }
@@ -169,6 +172,7 @@ body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"]
   .ble-guide summary { padding:8px 12px; font-size:13px; }
   .workspace-nav { padding:4px; }
   .workspace-nav a { padding:7px 8px; font-size:12px; }
+  .midi-nav-button { min-height:30px; padding:0 9px; font-size:12px; }
   .button { min-height:34px; padding:0 10px; font-size:13px; }
   input, select { min-height:32px; padding:0 8px; font-size:13px; }
   input { width:64px; }
@@ -187,7 +191,11 @@ body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"]
   .desktop-sidebar > .record-panel { flex:1 1 110px; min-height:96px; padding:11px; overflow:auto; }
   .desktop-workspace > .sequencer-panel { flex:1 1 0; min-height:0; padding:13px; overflow:auto; }
   .desktop-workspace > .sloop-panel { flex:0 0 190px; padding:13px; overflow:auto; }
-  .transport .device-strip { margin:.2rem 0 0; padding:.55rem; gap:.6rem; }
+  .transport .device-strip { margin:.2rem 0 0; padding:.4rem .5rem; gap:.5rem; align-items:center; }
+  .device-strip > div:first-child { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; column-gap:.45rem; flex:1 1 190px; }
+  .device-strip > div:first-child .eyebrow { grid-row:1 / span 2; }
+  .device-strip small { margin-top:0; font-size:10px; }
+  .device-live-status { font-size:10px; }
   .device-strip strong { font-size:14px; }
   .device-strip small { font-size:11px; }
   .device-controls { gap:.5rem; }
