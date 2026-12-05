@@ -365,12 +365,17 @@ body { font-size:14px; }
 .step-editor-table { font:11px ui-monospace,SFMono-Regular,Menlo,monospace; }
 .macro-card { min-height:106px; padding:11px; }
 .macro-card h3 { font-size:12px; }
+.midi-input-control select { min-width:150px; max-width:210px; }
+.midi-thru-control { padding:0 8px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--text); background:var(--panel-2); }
+.midi-thru-control input { width:16px; }
+.midi-transpose-control select { min-width:54px; }
 @media (min-width:1200px) {
   .shell { padding:10px 16px 12px; }
   .desktop-layout { grid-template-columns:minmax(360px,.34fr) minmax(0,.66fr); gap:10px; }
   .desktop-sidebar, .desktop-workspace { gap:10px; }
   .desktop-sidebar > .transport { padding:8px; }
   .desktop-sidebar > .scene-panel, .desktop-sidebar > .record-panel, .desktop-workspace > .sequencer-panel, .desktop-workspace > .sloop-panel { padding:10px; }
+  .midi-input-control select { min-width:130px; max-width:160px; }
   .desktop-sidebar > .scene-panel { flex-basis:132px; }
   .desktop-workspace > .sloop-panel { flex-basis:176px; }
   .track-bank { gap:5px; }

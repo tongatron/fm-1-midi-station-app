@@ -73,6 +73,9 @@ const state = {
   midiAccess: null,
   outputs: [],
   inputs: [],
+  midiInput: null,
+  midiThru: false,
+  midiTranspose: 0,
   output: null,
   playing: false,
   step: 0,
@@ -104,6 +107,9 @@ const state = {
 
 const grid = document.getElementById('step-grid');
 const outputSelect = document.getElementById('output');
+const midiInputSelect = document.getElementById('midi-input');
+const midiThruInput = document.getElementById('midi-thru');
+const midiTransposeSelect = document.getElementById('midi-transpose');
 const bpmInput = document.getElementById('bpm');
 const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
@@ -331,7 +337,7 @@ function setupSloopLink() {
   const input = inputs.find(candidate => candidate.name === state.output.name) || (inputs.length === 1 ? inputs[0] : null);
   if (!input || !outputs.includes(state.output)) { deviceState.textContent = 'MIDI FM-1 non identificato'; deviceVersion.textContent = 'Seleziona una porta Sloop/FM-1 con ingresso e uscita'; midiStatus.textContent = 'Nessun ingresso MIDI/SysEx associato al FM-1'; return; }
   if (state.sloop.link) state.sloop.link.close();
-  state.sloop.input = input; state.sloop.link = new SloopLink(state.output); input.onmidimessage = handleIncomingMidi;
+  state.sloop.input = input; state.sloop.link = new SloopLink(state.output); bindMidiInputs();
   if (input.open) input.open().catch(() => {});
 }
 
@@ -607,9 +613,19 @@ function noteOffMessage(data) {
   return (data[0] & 0xf0) === 0x80 || ((data[0] & 0xf0) === 0x90 && data[2] === 0);
 }
 
-function handleIncomingMidi(event) {
+function forwardMidiNote(data, sourceInput) {
+  if (!state.midiThru || sourceInput !== state.midiInput || !state.output) return;
+  const messageType = data[0] & 0xf0;
+  if (messageType !== 0x80 && messageType !== 0x90) return;
+  const note = Math.max(0, Math.min(127, data[1] + state.midiTranspose));
+  const channel = midiChannel(state.trackChannels[state.selectedTrack]);
+  state.output.send([messageType | channel, note, data[2] ?? 0]);
+}
+
+function handleIncomingMidi(event, sourceInput = null) {
   const data = [...event.data];
-  if (state.sloop.link) state.sloop.link.receive(data);
+  if (sourceInput === state.sloop.input && state.sloop.link) state.sloop.link.receive(data);
+  forwardMidiNote(data, sourceInput);
   if (noteOnMessage(data)) { state.activeKeyboardNotes.add(data[1]); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
   if (noteOffMessage(data)) { state.activeKeyboardNotes.delete(data[1]); state.keyboardHeldInput.delete(data[1]); if (state.keyboardRec && state.keyboardHeldInput.size === 0) commitKeyboardChord(); if (state.synthView === 'keyboard') renderSynthKeyboard(); }
   if (!noteOnMessage(data)) return;
@@ -638,7 +654,7 @@ function handleIncomingMidi(event) {
 }
 
 function bindMidiInputs() {
-  state.inputs.forEach(input => { input.onmidimessage = handleIncomingMidi; });
+  state.inputs.forEach(input => { input.onmidimessage = event => handleIncomingMidi(event, input); });
 }
 
 function stopRecording() {
@@ -821,6 +837,7 @@ function updateOutputs() {
   });
   state.output = state.outputs[0] || null;
   outputSelect.disabled = state.outputs.length === 0;
+  updateMidiInputOptions();
   statusDot.classList.remove('connected');
   if (state.output) {
     midiStatus.textContent = 'FM-1 rilevata · verifica Sloop in corso…';
@@ -829,8 +846,32 @@ function updateOutputs() {
   }
 }
 
+function updateMidiInputOptions() {
+  const previousId = state.midiInput?.id;
+  midiInputSelect.replaceChildren();
+  const candidates = state.inputs.filter(input => input.state !== 'disconnected' && input !== state.sloop.input);
+  if (!candidates.length) {
+    midiInputSelect.appendChild(new Option('Nessuna tastiera', ''));
+    state.midiInput = null;
+    midiInputSelect.disabled = true;
+    midiThruInput.disabled = true;
+    midiTransposeSelect.disabled = true;
+    midiThruInput.checked = false;
+    state.midiThru = false;
+    return;
+  }
+  candidates.forEach(input => midiInputSelect.appendChild(new Option(input.name || 'Ingresso MIDI', input.id)));
+  const selected = candidates.find(input => input.id === previousId) || candidates.find(input => !SLOOP_PORT.test(input.name || '')) || candidates[0];
+  state.midiInput = selected;
+  midiInputSelect.value = selected.id;
+  midiInputSelect.disabled = false;
+  midiThruInput.disabled = !state.output;
+  midiTransposeSelect.disabled = !state.output;
+}
+
 function updateInputs() {
   state.inputs = [...state.midiAccess.inputs.values()];
+  updateMidiInputOptions();
   bindMidiInputs();
 }
 
@@ -1043,6 +1084,15 @@ document.getElementById('export').addEventListener('click', exportPattern);
 document.getElementById('import-midi').addEventListener('click', () => document.getElementById('midi-file').click());
 document.getElementById('midi-file').addEventListener('change', event => { if (event.target.files[0]) importMidiFile(event.target.files[0]); });
 outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); });
+midiInputSelect.addEventListener('change', () => {
+  state.midiInput = state.inputs.find(input => input.id === midiInputSelect.value) || null;
+  midiStatus.textContent = state.midiInput ? `Ingresso MIDI: ${state.midiInput.name || 'tastiera'}` : 'Nessuna tastiera selezionata';
+});
+midiThruInput.addEventListener('change', () => {
+  state.midiThru = midiThruInput.checked;
+  midiStatus.textContent = state.midiThru ? `MIDI THRU attivo · ${state.midiInput?.name || 'ingresso MIDI'} → FM-1` : 'MIDI THRU disattivato';
+});
+midiTransposeSelect.addEventListener('change', () => { state.midiTranspose = Number(midiTransposeSelect.value); });
 document.getElementById('sync-device').addEventListener('click', syncDevice);
 document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));
 document.getElementById('synth-keyboard-view').addEventListener('click', () => setSynthView('keyboard'));

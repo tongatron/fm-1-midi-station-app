@@ -40,6 +40,9 @@
       <label class="control">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
       <label class="control">Input CH <select id="note-channel"></select></label>
       <label class="control">FX CH <select id="fx-channel"></select></label>
+      <label class="control midi-input-control">Ingresso MIDI <select id="midi-input" disabled><option>Nessuna tastiera</option></select></label>
+      <label class="checkbox-control midi-thru-control"><input id="midi-thru" type="checkbox" disabled> MIDI THRU</label>
+      <label class="control midi-transpose-control">Ottava <select id="midi-transpose" disabled><option value="-24">-2</option><option value="-12">-1</option><option value="0" selected>0</option><option value="12">+1</option><option value="24">+2</option></select></label>
       <label class="control output-control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label>
       <span class="step-readout" id="step-readout">Step 1 / 16</span>
       <div class="device-strip" id="device-strip">
