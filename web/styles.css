@@ -3,7 +3,8 @@
 body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 button, input, select { font:inherit; }
 button { cursor:pointer; }
-.topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px max(24px, calc((100vw - 1180px) / 2)); border-bottom:1px solid var(--line); }
+.topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding:22px max(24px, calc((100vw - 1180px) / 2)); border-bottom:1px solid var(--line); }
+.brand-block { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
 .brand { display:flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:700; letter-spacing:.02em; }
 .mark { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--line); border-radius:9px; color:var(--accent); background:var(--panel); }
 .eyebrow { margin:0; color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
@@ -143,6 +144,7 @@ select { min-width:68px; }
 .keyboard-rec.recording { border-color:#f85149; color:#fff; background:#da3633; }
 .desktop-layout, .desktop-sidebar, .desktop-workspace { display:contents; }
 .workspace-nav { display:flex; align-items:center; gap:6px; margin:0; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+.topbar .workspace-nav { width:min(700px, calc(100vw - 48px)); }
 .workspace-nav a { flex:1; padding:8px 12px; border-radius:7px; color:var(--muted); font-size:13px; font-weight:800; text-align:center; text-decoration:none; }
 .workspace-nav a:hover, .workspace-nav a.active { color:var(--text); background:var(--accent-soft); }
 body[data-view] [data-view-panel] { display:none; }
@@ -153,10 +155,10 @@ body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"]
 @media (min-width:1200px) {
   html, body { height:100%; overflow:hidden; }
   body { font-size:14px; }
-  .topbar { height:56px; padding:9px max(20px, calc((100vw - 1440px) / 2)); }
+  .topbar { min-height:92px; height:auto; padding:9px max(20px, calc((100vw - 1440px) / 2)); }
   .brand { gap:9px; font-size:14px; }
   .mark { width:30px; height:30px; border-radius:7px; }
-  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto auto auto minmax(0,1fr); gap:9px; height:calc(100vh - 56px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
+  .shell { display:grid; grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:9px; height:calc(100vh - 92px); max-width:none; padding:11px 20px 14px; overflow:hidden; }
   .hero { min-height:58px; margin:0; gap:20px; }
   .hero .eyebrow { font-size:10px; }
   .hero h1 { font-size:clamp(28px,3vw,42px); }
@@ -213,5 +215,4 @@ body[data-view="sequence"] [data-view-panel="sequence"], body[data-view="scene"]
   body[data-view] .desktop-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
   body[data-view] .desktop-sidebar, body[data-view] .desktop-workspace { display:contents; }
   body[data-view] [data-view-panel] { min-height:0; margin:0; overflow:auto; }
-  body[data-view] .workspace-nav { grid-row:3; }
 }

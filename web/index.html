@@ -5,11 +5,19 @@
   <meta name="viewport" content="width=1200, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=views-1">
+  <link rel="stylesheet" href="styles.css?v=views-2">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+    <div class="brand-block">
+      <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+      <nav class="workspace-nav" aria-label="Sezioni della performance">
+        <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
+        <a href="#scene" data-view-link="scene">Scene bank</a>
+        <a href="#record" data-view-link="record">Live record</a>
+        <a href="#performance" data-view-link="performance">Performance layer</a>
+      </nav>
+    </div>
     <span class="eyebrow">Sloop firmware · USB MIDI</span>
   </header>
 
@@ -25,24 +33,6 @@
         <button class="button" id="connect-midi" type="button">Connetti MIDI</button>
       </div>
     </section>
-
-    <details class="ble-guide" open>
-      <summary>Guida: collegare FM-1 via BLE MIDI</summary>
-      <div class="ble-guide-grid">
-        <div><strong>1 · Attiva Bluetooth</strong><p>Accendi FM-1 e attiva Bluetooth sul computer. Tieni il dispositivo vicino durante l’associazione.</p></div>
-        <div><strong>2 · Associa FM-1</strong><p>Su macOS apri <em>Configurazione MIDI Audio → Finestra → Mostra Studio MIDI</em>, apri Bluetooth MIDI e collega FM-1.</p></div>
-        <div><strong>3 · Autorizza il browser</strong><p>Usa Chrome o Edge su HTTPS, premi <em>Connetti MIDI</em> e autorizza MIDI/SysEx quando richiesto.</p></div>
-        <div><strong>4 · Verifica Sloop</strong><p>La pagina invia una richiesta SysEx INFO. Solo se FM-1 risponde con Sloop vedrai “FM-1 connessa”; altrimenti comparirà l’errore.</p></div>
-      </div>
-      <p class="hint">Se FM-1 non compare, chiudi l’editor ufficiale Sloop o altre app MIDI, disconnetti e riconnetti il dispositivo Bluetooth, poi ricarica la pagina.</p>
-    </details>
-
-    <nav class="workspace-nav" aria-label="Sezioni della performance">
-      <a href="#sequence" data-view-link="sequence">SLOOP sequence</a>
-      <a href="#scene" data-view-link="scene">Scene bank</a>
-      <a href="#record" data-view-link="record">Live record</a>
-      <a href="#performance" data-view-link="performance">Performance layer</a>
-    </nav>
 
     <div class="desktop-layout">
       <div class="desktop-sidebar">
@@ -130,6 +120,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=views-1"></script>
+  <script src="app.js?v=views-2"></script>
 </body>
 </html>
