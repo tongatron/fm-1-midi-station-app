@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1200, initial-scale=1">
+  <title>Guida · FM-1 MIDI Station</title>
+  <meta name="description" content="Guida rapida a FM-1 MIDI Station e al collegamento con Sloop.">
+  <link rel="stylesheet" href="styles.css?v=guide-2">
+</head>
+<body class="guide-page">
+  <header class="topbar">
+    <div class="brand-block">
+      <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
+      <div class="guide-header-label">Guida operativa</div>
+    </div>
+    <div class="topbar-actions">
+      <a class="button header-link" href="index.html#sequence">Torna alla station</a>
+      <a class="button header-link" href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Open Sloop editor</a>
+    </div>
+  </header>
+
+  <main class="guide-shell">
+    <section class="guide-hero">
+      <p class="eyebrow">Performance companion per Sloop</p>
+      <h1>Suoni in Sloop.<br>Performance qui.</h1>
+      <p>FM-1 MIDI Station serve per collegare FM-1, costruire sequenze, organizzare scene, registrare idee e pilotare i macro-effetti dal vivo.</p>
+    </section>
+
+    <section class="guide-section" aria-labelledby="start-title">
+      <div class="guide-section-heading"><p class="eyebrow">01 · Parti da qui</p><h2 id="start-title">Flusso di lavoro consigliato</h2></div>
+      <div class="guide-steps">
+        <article><span>1</span><h3>Crea il suono</h3><p>Apri Sloop editor, lavora sul preset e salvalo nel progetto FM-1.</p><a href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Apri Sloop editor</a></article>
+        <article><span>2</span><h3>Collega FM-1</h3><p>Premi <strong>Connetti MIDI</strong> nell’header e seleziona la porta FM-1.</p></article>
+        <article><span>3</span><h3>Leggi lo stato</h3><p>Nel device state premi <strong>Leggi FM-1</strong> per sincronizzare preset, livello e mute.</p></article>
+        <article><span>4</span><h3>Suona e registra</h3><p>Usa sequencer, scene, REC e macro senza tornare all’editor.</p></article>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="screens-title">
+      <div class="guide-section-heading"><p class="eyebrow">02 · Schermate</p><h2 id="screens-title">Dove si trova ogni funzione</h2></div>
+      <div class="guide-screen-grid">
+        <article class="guide-screen-card">
+          <div class="guide-screen-label"><span class="eyebrow">Schermata A</span><h3>Header e collegamento MIDI</h3></div>
+          <div class="guide-screen screen-header"><div class="mini-brand"><b>FM</b><strong>FM-1 MIDI Station</strong></div><div class="mini-nav"><span>SLOOP sequence</span><span>Scene bank</span><span>Live record</span><span>Performance layer</span></div><button class="mini-midi"><i></i> Connetti MIDI</button></div>
+          <p>Il pallino giallo indica che FM-1 non è connessa; diventa verde dopo la verifica Sloop. Passa sopra il pulsante per leggere lo stato esteso.</p>
+        </article>
+
+        <article class="guide-screen-card">
+          <div class="guide-screen-label"><span class="eyebrow">Schermata B</span><h3>SLOOP sequence</h3></div>
+          <div class="guide-screen screen-sequence"><div class="mini-toolbar"><b>SLOOP sequence</b><span>Importa MIDI</span><span>Salva</span></div><div class="mini-tracks"><b class="red">1</b><b class="blue">2</b><b class="purple">3</b><b class="green">4</b></div><div class="mini-grid"><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+          <p>Scegli SYNTH 1, 2, 3 o DRUMS. La griglia mostra i 16 step; <strong>Tastiera</strong> consente di inserire note e accordi.</p>
+        </article>
+
+        <article class="guide-screen-card">
+          <div class="guide-screen-label"><span class="eyebrow">Schermata C</span><h3>Scene bank e Live record</h3></div>
+          <div class="guide-screen screen-scenes"><div class="mini-scenes"><b>SCENE 01</b><span>SCENE 02</span><span>SCENE 03</span><span>SCENE 04</span></div><div class="mini-record"><strong>LIVE RECORD</strong><span>Step Rec</span><span>SYNTH 1</span><button>REC</button></div></div>
+          <p>Le scene conservano pattern e macro. Live record permette Step Rec o Live Rec con traccia, quantizzazione e overdub.</p>
+        </article>
+
+        <article class="guide-screen-card">
+          <div class="guide-screen-label"><span class="eyebrow">Schermata D</span><h3>Performance layer</h3></div>
+          <div class="guide-screen screen-macros"><div><b>SPACE</b><input type="range" value="70" readonly></div><div><b>DARK</b><input type="range" value="35" readonly></div><div><b>DRIVE</b><input type="range" value="55" readonly></div><div><b>WIDE</b><input type="range" value="80" readonly></div></div>
+          <p>I macro-controlli inviano CC sul canale FX selezionato. Sono pensati per gesti rapidi durante il live.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="guide-section guide-reference" aria-labelledby="reference-title">
+      <div class="guide-section-heading"><p class="eyebrow">03 · Riferimento rapido</p><h2 id="reference-title">Le quattro aree</h2></div>
+      <div class="guide-table">
+        <div><strong>SLOOP sequence</strong><span>Pattern, 4 tracce, step, note, accordi, velocity, accent e slide.</span><a href="index.html#sequence">Apri vista</a></div>
+        <div><strong>Scene bank</strong><span>Scene A–D e song chain per preparare l’arrangiamento.</span><a href="index.html#scene">Apri vista</a></div>
+        <div><strong>Live record</strong><span>Registrazione da MIDI in Step Rec o Live Rec.</span><a href="index.html#record">Apri vista</a></div>
+        <div><strong>Performance layer</strong><span>Macro di filtro, riverbero, delay, distorsione e modulazione.</span><a href="index.html#performance">Apri vista</a></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

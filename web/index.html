@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=1200, initial-scale=1">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
-  <link rel="stylesheet" href="styles.css?v=views-4">
+  <link rel="stylesheet" href="styles.css?v=views-5">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +21,11 @@
         <button class="button midi-nav-button" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span>Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
       </div>
     </div>
-    <span class="eyebrow">Sloop firmware · USB MIDI</span>
+    <div class="topbar-actions">
+      <a class="button header-link" href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Open Sloop editor</a>
+      <a class="button header-link" href="guide.html">Guida</a>
+      <span class="eyebrow">Sloop firmware · USB MIDI</span>
+    </div>
   </header>
 
   <main class="shell">
@@ -111,6 +115,6 @@
       <article class="panel info-card"><p class="eyebrow">COMPANION</p><h2>Sound in Sloop, performance qui</h2><p>Apri Sloop per creare il suono; usa MIDI Station per pattern, arrangiamento e gesti live.</p></article>
     </section>
   </main>
-  <script src="app.js?v=views-4"></script>
+  <script src="app.js?v=views-5"></script>
 </body>
 </html>
