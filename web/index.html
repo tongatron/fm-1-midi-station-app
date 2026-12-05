@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1200, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
   <title>FM-1 MIDI Station · Web app</title>
   <meta name="description" content="Sequencer MIDI browser per FM-1 con Web MIDI.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=views-6">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-block">
       <a class="brand" href="../"><span class="mark">FM</span><span>FM-1 MIDI Station</span></a>
-      <div class="guide-header-label">Performance workstation</div>
     </div>
     <div class="topbar-actions">
+      <button class="button header-link pwa-install" id="pwa-install" type="button">Install PWA</button>
       <a class="button header-link" href="https://isod89.github.io/sloop-fm1/webapp/editor/#live" target="_blank" rel="noreferrer">Open Sloop editor</a>
       <a class="button header-link" href="guide.html">Guida</a>
     </div>
@@ -21,19 +24,19 @@
 
   <div class="app-layout">
     <aside class="app-sidebar" id="app-sidebar">
-      <div class="sidebar-heading"><span class="eyebrow">Workspace</span><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Comprimi menu">‹</button></div>
+      <div class="sidebar-heading"><span class="eyebrow">Firmware workspace</span></div>
+      <label class="sidebar-workspace-label"><select id="firmware-workspace"><option value="sloop">Sloop · Control Room</option><option value="h1">h1 · Channel 1</option><option value="amb1">AMB-1 · Generative</option></select></label>
       <nav class="workspace-nav" aria-label="Sezioni della performance">
-        <a href="#sequence" data-view-link="sequence"><span class="nav-index">01</span><span class="nav-label">SLOOP sequence</span></a>
-        <a href="#scene" data-view-link="scene"><span class="nav-index">02</span><span class="nav-label">Scene bank</span></a>
-        <a href="#record" data-view-link="record"><span class="nav-index">03</span><span class="nav-label">Live record</span></a>
-        <a href="#performance" data-view-link="performance"><span class="nav-index">04</span><span class="nav-label">Performance layer</span></a>
+        <a href="#sequence" data-view-link="sequence"><span class="nav-label">SLOOP sequence</span></a>
+        <a href="#scene" data-view-link="scene"><span class="nav-label">Scene bank</span></a>
+        <a href="#record" data-view-link="record"><span class="nav-label">Live record</span></a>
+        <a href="#performance" data-view-link="performance"><span class="nav-label">Performance layer</span></a>
         <div class="sidebar-divider"></div>
-        <a href="#mapping" data-view-link="mapping"><span class="nav-index">05</span><span class="nav-label">MIDI mapping</span></a>
-        <a href="#settings" data-view-link="settings"><span class="nav-index">06</span><span class="nav-label">MIDI settings</span></a>
+        <a href="#mapping" data-view-link="mapping"><span class="nav-label">MIDI mapping</span></a>
+        <a href="#settings" data-view-link="settings"><span class="nav-label">MIDI settings</span></a>
       </nav>
       <div class="sidebar-divider"></div>
       <button class="button sidebar-connect" id="connect-midi" type="button" title="FM-1 non connessa · nessuna porta MIDI disponibile · USB/cavo o BLE · Chrome, Edge o Firefox su HTTPS" aria-label="Connetti MIDI · FM-1 non connessa"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="midi-connect-label">Connetti MIDI</span><span class="sr-only" id="midi-status">FM-1 non connessa · nessuna porta MIDI disponibile</span></button>
-      <label class="sidebar-workspace-label"><span class="eyebrow">Firmware workspace</span><select id="firmware-workspace"><option value="sloop">Sloop · Control Room</option><option value="h1">h1 · Channel 1</option><option value="amb1">AMB-1 · Generative</option></select></label>
       <div class="sidebar-help"><span class="eyebrow">Workflow</span><p>1. Collega FM-1<br>2. Carica MIDI<br>3. Suona o registra</p></div>
       <div class="sidebar-footer"><span>MIDI station</span></div>
     </aside>
@@ -109,7 +112,7 @@
       <p class="hint">SYNTH 1–3 sono parti polifoniche: ogni step può contenere fino a quattro note, NOTE/TIE/REST, accent, slide e velocity. DRUMS usa 16 lane del kit Sloop.</p>
         </section>
 
-        <section class="panel mapping-panel" data-view-panel="mapping" aria-labelledby="mapping-title">
+        <section class="panel mapping-panel" id="mapping-panel" data-view-panel="mapping" aria-labelledby="mapping-title">
           <div class="panel-heading"><div><p class="eyebrow">MIDI mapping</p><h2 id="mapping-title">Controller map</h2></div><div class="panel-actions"><button class="button" id="mapping-reset" type="button">Ripristina Sloop</button><button class="button panel-toggle" type="button" data-panel="mapping-panel" aria-expanded="true">Nascondi</button></div></div>
           <div class="mapping-toolbar"><label class="control">Profilo <select id="midi-map-profile"><option value="sloop">Sloop · FM-1 Control Room · consigliata</option><option value="generic">Generic MIDI · solo note</option><option value="daw">DAW / MCU · non mappata</option></select></label><span id="midi-map-status">La mappatura Sloop è attiva</span></div>
           <div class="mapping-layout">
@@ -135,7 +138,7 @@
           <div class="midi-map-table-wrap"><table class="midi-map-table"><thead><tr><th>Controllo</th><th>MIDI</th><th>Destinazione Sloop</th></tr></thead><tbody><tr><td>Encoder 1–8</td><td>CC 74, 71, 76, 77, 93, 18, 19, 16</td><td>SPACE · DARK · DRIVE · WIDE · MOTION · AIR · PUNCH · CLEAN</td></tr><tr><td>Fader 1</td><td>CC 82</td><td>Level traccia selezionata</td></tr><tr><td>Pad 1–4</td><td>CC 102–105</td><td>Synth 1 · Synth 2 · Synth 3 · Drums</td></tr><tr><td>Pad 5–8</td><td>CC 106–109</td><td>Scene 1–4</td></tr></tbody></table></div>
         </section>
 
-        <section class="panel settings-panel" data-view-panel="settings" aria-labelledby="settings-title">
+        <section class="panel settings-panel" id="settings-panel" data-view-panel="settings" aria-labelledby="settings-title">
           <div class="panel-heading"><div><p class="eyebrow">MIDI settings</p><h2 id="settings-title">Ingressi, uscite e routing tecnico</h2></div><span class="settings-badge">TECHNICAL</span></div>
           <div class="settings-grid"><div class="settings-card"><span class="eyebrow">PORTS</span><h3>Connessioni</h3><label class="control">Ingresso MIDI <select id="midi-input" disabled><option>Nessuna tastiera</option></select></label><label class="control">Uscita MIDI <select id="output" disabled><option>Nessuna porta</option></select></label><label class="control checkbox-control"><input id="midi-thru" type="checkbox" disabled> MIDI THRU</label><p class="hint">Scegli una tastiera come ingresso e FM‑1 come uscita. MIDI THRU inoltra note e velocity.</p></div><div class="settings-card"><span class="eyebrow">CHANNELS</span><h3>Canali e trasposizione</h3><label class="control">Input CH <select id="note-channel"></select></label><label class="control">FX CH <select id="fx-channel"></select></label><label class="control">Ottava <select id="midi-transpose" disabled><option value="-24">-2</option><option value="-12">-1</option><option value="0" selected>0</option><option value="12">+1</option><option value="24">+2</option></select></label><p class="hint">I profili firmware possono usare canali diversi. Il player live applica il profilo selezionato.</p></div><div class="settings-card"><span class="eyebrow">FIRMWARE</span><h3>Workspace attivo</h3><div class="firmware-cards"><button type="button" class="firmware-card active"><strong>Sloop</strong><span>4 track · SysEx</span></button><button type="button" class="firmware-card"><strong>h1</strong><span>CH 1 · CC 20–23</span></button><button type="button" class="firmware-card"><strong>AMB‑1</strong><span>Note · Clock</span></button></div></div></div>
         </section>

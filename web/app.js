@@ -16,21 +16,7 @@ function applyWorkspaceView() {
 }
 window.addEventListener('hashchange', applyWorkspaceView);
 applyWorkspaceView();
-const sidebarToggle = document.getElementById('sidebar-toggle');
 const firmwareWorkspace = document.getElementById('firmware-workspace');
-if (localStorage.getItem('fm1-midi-sidebar-collapsed') === 'true') {
-  document.body.classList.add('sidebar-collapsed');
-  sidebarToggle.setAttribute('aria-expanded', 'false');
-  sidebarToggle.setAttribute('aria-label', 'Espandi menu');
-  sidebarToggle.textContent = '›';
-}
-sidebarToggle.addEventListener('click', () => {
-  const collapsed = document.body.classList.toggle('sidebar-collapsed');
-  localStorage.setItem('fm1-midi-sidebar-collapsed', String(collapsed));
-  sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-  sidebarToggle.setAttribute('aria-label', collapsed ? 'Espandi menu' : 'Comprimi menu');
-  sidebarToggle.textContent = collapsed ? '›' : '‹';
-});
 const mappingDetails = {
   'encoder-1': ['Encoder 1', 'CC 74', 'SPACE macro', 'Ruota il controllo per muovere lo spazio FX.'],
   'encoder-2': ['Encoder 2', 'CC 71', 'DARK macro', 'Controlla la densità e il tono scuro del layer.'],
@@ -180,6 +166,18 @@ function updateMidiTooltip() {
   midiConnectButton.title = `${action} · ${status} · ${details}`;
   midiConnectButton.setAttribute('aria-label', `${action} · ${status}`);
 }
+const pwaInstallButton = document.getElementById('pwa-install');
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredPwaPrompt = event; pwaInstallButton.classList.add('available'); });
+pwaInstallButton.addEventListener('click', async () => {
+  if (!deferredPwaPrompt) { midiStatus.textContent = 'PWA pronta offline. Usa il menu Condividi/Aggiungi alla schermata Home del browser.'; return; }
+  deferredPwaPrompt.prompt();
+  await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  pwaInstallButton.classList.remove('available');
+});
+window.addEventListener('appinstalled', () => { pwaInstallButton.textContent = 'PWA installata'; pwaInstallButton.disabled = true; });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 new MutationObserver(updateMidiTooltip).observe(midiStatus, { childList: true, characterData: true, subtree: true });
 updateMidiTooltip();
 const noteChannelSelect = document.getElementById('note-channel');
