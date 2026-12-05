@@ -95,6 +95,11 @@
         <div><p class="eyebrow">Pattern 01 · 4 tracks</p><h2 id="pattern-title">SLOOP sequence</h2></div>
         <div class="panel-actions"><button class="button" id="import-midi" type="button">Importa MIDI</button><input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden><button class="button" id="save" type="button">Salva</button><button class="button" id="export" type="button">Esporta JSON</button></div>
       </div>
+      <div class="live-midi-toolbar" aria-label="Play MIDI track live on FM-1">
+        <div><p class="eyebrow">Play MIDI track live on FM-1</p><strong id="live-midi-file">Nessun file MIDI caricato</strong></div>
+        <label class="control">Firmware <select id="live-firmware-profile"><option value="sloop">Sloop · multitraccia</option><option value="h1">h1 · canale 1</option><option value="amb1">AMB-1 · note e MIDI Clock</option><option value="generic">Generic MIDI · canali originali</option></select></label>
+        <button class="button primary" id="live-midi-play" type="button" disabled>Play MIDI live</button><button class="button" id="live-midi-stop" type="button" disabled>Stop live</button><span class="live-midi-status" id="live-midi-status">Importa un .mid per preparare la riproduzione.</span>
+      </div>
       <div class="track-bank" id="track-bank" aria-label="Sloop tracks"></div>
       <div class="sequence-context"><span class="eyebrow">Editing track</span><strong id="selected-track-label">1 · SYNTH 1 · SYNTH STEPS</strong></div>
       <div class="synth-view-toolbar" id="synth-view-toolbar" aria-label="Vista synth">

@@ -110,6 +110,11 @@ const state = {
   keyboardRecBuffer: new Set(),
   keyboardRecVelocity: 100,
   keyboardOctave: 3,
+  liveMidi: null,
+  livePlaying: false,
+  liveTimer: null,
+  liveEventIndex: 0,
+  liveStartAt: 0,
 };
 
 const grid = document.getElementById('step-grid');
@@ -119,6 +124,11 @@ const midiThruInput = document.getElementById('midi-thru');
 const midiTransposeSelect = document.getElementById('midi-transpose');
 const midiMapProfile = document.getElementById('midi-map-profile');
 const midiMapStatus = document.getElementById('midi-map-status');
+const liveMidiFileLabel = document.getElementById('live-midi-file');
+const liveMidiProfile = document.getElementById('live-firmware-profile');
+const liveMidiPlayButton = document.getElementById('live-midi-play');
+const liveMidiStopButton = document.getElementById('live-midi-stop');
+const liveMidiStatus = document.getElementById('live-midi-status');
 const bpmInput = document.getElementById('bpm');
 const readout = document.getElementById('step-readout');
 const midiStatus = document.getElementById('midi-status');
@@ -848,6 +858,7 @@ function tick() {
 }
 
 function start() {
+  if (state.livePlaying) stopLiveMidi('Live MIDI fermato · avvio Sloop sequence');
   if (state.playing) return;
   const sequence = state.song.filter(scene => Number.isInteger(scene) && scene >= 0);
   const currentPosition = sequence.indexOf(state.currentScene);
@@ -883,6 +894,7 @@ function updateOutputs() {
   });
   state.output = state.outputs.find(output => SLOOP_PORT.test(output.name || '')) || state.outputs[0] || null;
   outputSelect.disabled = state.outputs.length === 0;
+  liveMidiPlayButton.disabled = !state.liveMidi || !state.output;
   updateMidiInputOptions();
   statusDot.classList.remove('connected');
   if (state.output) {
@@ -962,6 +974,7 @@ async function connectMidi() {
 }
 
 async function disconnectMidi() {
+  stopLiveMidi('Live MIDI fermato · MIDI disconnesso');
   stop();
   stopRecording();
   if (state.output && state.output.state !== 'disconnected') {
@@ -1073,6 +1086,8 @@ function parseMidiFile(buffer) {
   if (division & 0x8000) throw new Error('Divisione MIDI SMPTE non supportata');
   let offset = 8 + headerLength;
   const parsedTracks = [];
+  let tempoBpm = 120;
+  let tempoFound = false;
   for (let track = 0; track < tracks && offset + 8 <= bytes.length; track += 1) {
     if (text(offset) !== 'MTrk') break;
     const length = new DataView(buffer).getUint32(offset + 4);
@@ -1090,8 +1105,12 @@ function parseMidiFile(buffer) {
       let status = bytes[cursor.index++];
       if (status < 0x80) { cursor.index -= 1; status = runningStatus; } else if (status < 0xf0) runningStatus = status;
       if (status === 0xff) {
-        cursor.index += 1;
+        const metaType = bytes[cursor.index++];
         const metaLength = readVariableLength(bytes, cursor);
+        if (metaType === 0x51 && metaLength >= 3 && !tempoFound) {
+          const micros = (bytes[cursor.index] << 16) | (bytes[cursor.index + 1] << 8) | bytes[cursor.index + 2];
+          if (micros > 0) { tempoBpm = Math.round(60000000 / micros); tempoFound = true; }
+        }
         cursor.index += metaLength;
       } else if (status === 0xf0 || status === 0xf7) {
         cursor.index += readVariableLength(bytes, cursor);
@@ -1113,6 +1132,7 @@ function parseMidiFile(buffer) {
   if (!allNotes.length) throw new Error('Nessuna nota trovata nel file MIDI');
   const drumNotes = allNotes.filter(note => note.channel === 9);
   const melodicTracks = parsedTracks.filter(item => item.notes.some(note => note.channel !== 9)).sort((a, b) => b.notes.length - a.notes.length).slice(0, 3);
+  const liveTrackMap = new Map(melodicTracks.map((item, index) => [item.track, index < 3 ? index + 1 : 3]));
   const minTick = Math.min(...allNotes.map(note => note.start));
   const maxTick = Math.max(...allNotes.map(note => note.end), minTick + division * 16);
   const barTicks = Math.max(1, division * 4);
@@ -1136,7 +1156,65 @@ function parseMidiFile(buffer) {
     scene.pattern = [...scene.synthSteps.map(track => track.map(step => step.time === 0 && step.notes.length > 0)), scene.drumSteps.map(step => step.some(Boolean))];
     return scene;
   });
-  return { scenes, synthSteps: scenes[0].synthSteps, drumSteps: scenes[0].drumSteps, summary: `${melodicTracks.length} parti synth · ${drumNotes.length ? 'drums CH10' : 'nessun drum CH10'} · ${sceneCount} scene${totalSceneCount > sceneCount ? ` (limite ${arrangementSceneLimit})` : ''}` };
+  const liveEvents = allNotes.flatMap(note => [
+    { tick: note.start - minTick, type: 'on', note: note.note, velocity: note.velocity, channel: note.channel, track: note.track },
+    { tick: note.end - minTick, type: 'off', note: note.note, velocity: 0, channel: note.channel, track: note.track },
+  ]).sort((a, b) => a.tick - b.tick || (a.type === 'off' ? -1 : 1));
+  return { scenes, synthSteps: scenes[0].synthSteps, drumSteps: scenes[0].drumSteps, liveMidi: { events: liveEvents, division, tempoBpm, durationTicks: maxTick - minTick, trackMap: [...liveTrackMap.entries()] }, summary: `${melodicTracks.length} parti synth · ${drumNotes.length ? 'drums CH10' : 'nessun drum CH10'} · ${sceneCount} scene${totalSceneCount > sceneCount ? ` (limite ${arrangementSceneLimit})` : ''}` };
+}
+
+function liveTargetChannel(event, profile) {
+  if (profile === 'h1' || profile === 'amb1') return 1;
+  if (profile === 'generic') return event.channel === 9 ? 10 : event.channel + 1;
+  if (event.channel === 9) return 10;
+  const mapped = new Map(state.liveMidi?.trackMap || []).get(event.track);
+  return mapped || 3;
+}
+
+function stopLiveMidi(message = 'Live MIDI fermato') {
+  window.clearTimeout(state.liveTimer);
+  state.liveTimer = null;
+  state.livePlaying = false;
+  state.liveEventIndex = 0;
+  liveMidiPlayButton.disabled = !state.liveMidi;
+  liveMidiStopButton.disabled = true;
+  if (state.output) {
+    send([0xfc]);
+    for (let channel = 0; channel < 16; channel += 1) send([0xb0 | channel, 123, 0]);
+  }
+  liveMidiStatus.textContent = message;
+}
+
+function liveMidiTick() {
+  if (!state.livePlaying || !state.liveMidi) return;
+  const elapsed = performance.now() - state.liveStartAt;
+  const events = state.liveMidi.events;
+  const msPerTick = 60000 / (state.liveMidi.tempoBpm * state.liveMidi.division);
+  while (state.liveEventIndex < events.length && events[state.liveEventIndex].tick * msPerTick <= elapsed) {
+    const event = events[state.liveEventIndex++];
+    const channel = midiChannel(liveTargetChannel(event, liveMidiProfile.value));
+    const note = Math.max(0, Math.min(127, event.note + state.midiTranspose));
+    send([(event.type === 'on' ? 0x90 : 0x80) | channel, note, event.type === 'on' ? event.velocity : 0]);
+  }
+  const durationMs = Math.max(1, state.liveMidi.durationTicks * msPerTick);
+  liveMidiStatus.textContent = `Live MIDI · ${Math.min(100, Math.round((elapsed / durationMs) * 100))}% · ${liveMidiProfile.options[liveMidiProfile.selectedIndex].text}`;
+  if (state.liveEventIndex >= events.length) { stopLiveMidi('Live MIDI completato'); return; }
+  state.liveTimer = window.setTimeout(liveMidiTick, 5);
+}
+
+function playLiveMidi() {
+  if (!state.liveMidi) { liveMidiStatus.textContent = 'Importa prima un file MIDI'; return; }
+  if (!state.output) { liveMidiStatus.textContent = 'Seleziona prima l’uscita MIDI della FM-1'; return; }
+  stop();
+  stopRecording();
+  stopLiveMidi('');
+  state.livePlaying = true;
+  state.liveEventIndex = 0;
+  state.liveStartAt = performance.now();
+  liveMidiPlayButton.disabled = true;
+  liveMidiStopButton.disabled = false;
+  send([0xfa]);
+  liveMidiTick();
 }
 
 async function importMidiFile(file) {
@@ -1148,6 +1226,12 @@ async function importMidiFile(file) {
     state.songPosition = 0;
     state.synthSteps = data.synthSteps;
     state.drumSteps = data.drumSteps;
+    state.liveMidi = data.liveMidi;
+    const durationSeconds = Math.round((data.liveMidi.durationTicks / data.liveMidi.division / data.liveMidi.tempoBpm) * 60);
+    liveMidiFileLabel.textContent = `${file.name} · ${durationSeconds}s · BPM ${data.liveMidi.tempoBpm}`;
+    liveMidiPlayButton.disabled = !state.output;
+    liveMidiStopButton.disabled = true;
+    liveMidiStatus.textContent = 'File pronto: seleziona il profilo firmware e premi Play MIDI live.';
     syncLegacyPattern();
     sceneNameInput.value = state.scenes[0].name;
     saveCurrentScene();
@@ -1162,13 +1246,15 @@ async function importMidiFile(file) {
 document.getElementById('connect-midi').addEventListener('click', () => { if (state.midiAccess) disconnectMidi(); else connectMidi(); });
 window.addEventListener('beforeunload', () => { if (state.output && state.output.state !== 'disconnected') { try { state.output.send([0xfc]); for (let channel = 0; channel < 16; channel += 1) state.output.send([0xb0 | channel, 123, 0]); } catch (error) { /* port already closed */ } } });
 document.getElementById('play').addEventListener('click', start);
-document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); });
+document.getElementById('stop').addEventListener('click', () => { stop(); stopRecording(); stopLiveMidi(); });
 document.getElementById('clear').addEventListener('click', () => { stop(); state.synthSteps = Array.from({ length: 3 }, blankSynthSteps); state.drumSteps = blankDrumSteps(); saveCurrentScene(); renderGrid(); });
 document.getElementById('save').addEventListener('click', savePattern);
 document.getElementById('export').addEventListener('click', exportPattern);
 document.getElementById('import-midi').addEventListener('click', () => document.getElementById('midi-file').click());
 document.getElementById('midi-file').addEventListener('change', event => { if (event.target.files[0]) importMidiFile(event.target.files[0]); });
-outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); });
+liveMidiPlayButton.addEventListener('click', playLiveMidi);
+liveMidiStopButton.addEventListener('click', () => stopLiveMidi());
+outputSelect.addEventListener('change', () => { state.output = state.outputs[Number(outputSelect.value)] || null; setupSloopLink(); liveMidiPlayButton.disabled = !state.liveMidi || !state.output; });
 midiInputSelect.addEventListener('change', () => {
   state.midiInput = state.inputs.find(input => input.id === midiInputSelect.value) || null;
   midiStatus.textContent = state.midiInput ? `Ingresso MIDI: ${state.midiInput.name || 'tastiera'}` : 'Nessuna tastiera selezionata';
