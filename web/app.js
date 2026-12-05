@@ -1,3 +1,8 @@
+const desktopQuery = new URLSearchParams(window.location.search).has('desktop');
+if (window.screen.width <= 700 && !desktopQuery && !window.location.pathname.endsWith('/desktop.html')) {
+  window.location.replace('./desktop.html');
+}
+
 const trackNames = ['SYNTH 1', 'SYNTH 2', 'SYNTH 3', 'DRUMS'];
 const trackNotes = [60, 60, 60, 36];
 const drumLanes = [[36, 'KICK'], [35, 'KICK 2'], [38, 'SNARE'], [39, 'CLAP'], [42, 'HAT'], [46, 'OPEN HAT'], [44, 'PEDAL'], [37, 'RIM'],
