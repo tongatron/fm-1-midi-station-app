@@ -793,11 +793,11 @@ function updateOutputs() {
   });
   state.output = state.outputs[0] || null;
   outputSelect.disabled = state.outputs.length === 0;
+  statusDot.classList.remove('connected');
   if (state.output) {
-    midiStatus.textContent = `Sloop: ${state.output.name || 'Porta MIDI'} · ${connectionType(state.output)}`;
-    statusDot.classList.add('connected');
+    midiStatus.textContent = 'FM-1 rilevata · verifica Sloop in corso…';
   } else {
-    statusDot.classList.remove('connected');
+    midiStatus.textContent = 'FM-1 non connessa';
   }
 }
 
@@ -811,7 +811,12 @@ function refreshMidiPorts() {
   state.outputs = [...state.midiAccess.outputs.values()];
   updateInputs();
   updateOutputs();
-  if (!state.outputs.length) midiStatus.textContent = 'Collega FM-1 via USB/cavo o BLE';
+  if (!state.outputs.length) midiStatus.textContent = 'FM-1 non connessa';
+}
+
+async function handleMidiStateChange() {
+  refreshMidiPorts();
+  if (state.output) { setupSloopLink(); await verifySloopDevice(); }
 }
 
 async function connectMidi() {
@@ -821,11 +826,32 @@ async function connectMidi() {
   }
   try {
     state.midiAccess = await navigator.requestMIDIAccess({ sysex: true });
-    state.midiAccess.onstatechange = refreshMidiPorts;
+    state.midiAccess.onstatechange = handleMidiStateChange;
     refreshMidiPorts();
     setupSloopLink();
+    await verifySloopDevice();
   } catch (error) {
     midiStatus.textContent = `Accesso MIDI negato: ${error.message}`;
+    statusDot.classList.remove('connected');
+  }
+}
+
+async function verifySloopDevice() {
+  if (!state.output) { midiStatus.textContent = 'FM-1 non connessa · nessuna porta MIDI disponibile'; statusDot.classList.remove('connected'); return false; }
+  if (!state.sloop.link) { midiStatus.textContent = 'FM-1 rilevata, ma ingresso SysEx non disponibile'; statusDot.classList.remove('connected'); return false; }
+  try {
+    state.sloop.info = parseInfo(await sloopRequest(SLOOP_CMD.INFO));
+    statusDot.classList.add('connected');
+    midiStatus.textContent = `FM-1 connessa · Sloop ${state.sloop.info.version} · protocollo v${state.sloop.info.proto || 0}`;
+    deviceState.textContent = 'FM-1 connessa';
+    deviceVersion.textContent = `Sloop ${state.sloop.info.version} verificato via SysEx`;
+    return true;
+  } catch (error) {
+    statusDot.classList.remove('connected');
+    midiStatus.textContent = `Errore: FM-1 rilevata ma Sloop non risponde (${error.message})`;
+    deviceState.textContent = 'Sloop non verificato';
+    deviceVersion.textContent = 'Controlla Bluetooth, porta MIDI e autorizzazione SysEx';
+    return false;
   }
 }
 
