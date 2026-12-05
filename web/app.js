@@ -80,6 +80,7 @@ const state = {
   keyboardHeldInput: new Set(),
   keyboardRecBuffer: new Set(),
   keyboardRecVelocity: 100,
+  keyboardOctave: 3,
 };
 
 const grid = document.getElementById('step-grid');
@@ -116,6 +117,8 @@ const piano = document.getElementById('piano');
 const keyboardStepBank = document.getElementById('keyboard-step-bank');
 const keyboardStepLabel = document.getElementById('keyboard-step-label');
 const keyboardRecButton = document.getElementById('keyboard-rec');
+const keyboardOctaveLabel = document.getElementById('keyboard-octave-label');
+const keyboardComputerKeys = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', 'o', 'l', 'p', ';', 'z', 'x', 'c', 'v', 'b', 'n', 'm'];
 let deviceWriteTimer = null;
 
 function clonePattern(pattern) {
@@ -305,14 +308,14 @@ function setupSloopLink() {
 }
 
 function noteName(note) {
-  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const names = ['DO', 'DO#', 'RE', 'RE#', 'MI', 'FA', 'FA#', 'SOL', 'SOL#', 'LA', 'LA#', 'SI'];
   return `${names[note % 12]}${Math.floor(note / 12) - 1}`;
 }
 
 function parseNoteName(value) {
-  const match = String(value).trim().toUpperCase().match(/^([A-G])([#B]?)(-?\d)$/);
+  const match = String(value).trim().toUpperCase().match(/^(SOL|DO|RE|MI|FA|LA|SI|[A-G])([#B]?)(-?\d)$/);
   if (!match) return null;
-  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[match[1]];
+  const base = { DO: 0, C: 0, RE: 2, D: 2, MI: 4, E: 4, FA: 5, F: 5, SOL: 7, G: 7, LA: 9, A: 9, SI: 11, B: 11 }[match[1]];
   const accidental = match[2] === '#' ? 1 : match[2] === 'B' ? -1 : 0;
   const note = (Number(match[3]) + 1) * 12 + base + accidental;
   return note >= 0 && note <= 127 ? note : null;
@@ -366,8 +369,8 @@ function renderStepEditor() {
   stepEditor.appendChild(table);
 }
 
-const pianoNotes = Array.from({ length: 37 }, (_, index) => 36 + index);
 const pianoBlack = new Set([1, 3, 6, 8, 10]);
+const pianoNotes = () => Array.from({ length: 25 }, (_, index) => (state.keyboardOctave + 1) * 12 + index);
 
 function renderSynthKeyboard() {
   if (state.selectedTrack === 3) return;
@@ -377,9 +380,10 @@ function renderSynthKeyboard() {
   });
   const step = state.synthSteps[state.selectedTrack][state.keyboardStep] || blankSynthStep();
   keyboardStepLabel.textContent = `Step ${String(state.keyboardStep + 1).padStart(2, '0')} · ${step.notes.length ? step.notes.map(noteName).join(' ') : 'REST'}`;
+  keyboardOctaveLabel.textContent = `OCT ${state.keyboardOctave}`;
   piano.replaceChildren();
-  pianoNotes.forEach(note => {
-    const key = document.createElement('button'); key.type = 'button'; key.className = `piano-key${pianoBlack.has(note % 12) ? ' black' : ''}`; if (step.notes.includes(note)) key.classList.add('selected'); if (state.activeKeyboardNotes.has(note)) key.classList.add('playing'); key.dataset.note = note; key.textContent = noteName(note); key.setAttribute('aria-label', noteName(note)); key.addEventListener('pointerdown', event => { event.preventDefault(); key.setPointerCapture(event.pointerId); toggleKeyboardNote(note); }); piano.appendChild(key);
+  pianoNotes().forEach((note, index) => {
+    const key = document.createElement('button'); key.type = 'button'; key.className = `piano-key${pianoBlack.has(note % 12) ? ' black' : ''}`; if (step.notes.includes(note)) key.classList.add('selected'); if (state.activeKeyboardNotes.has(note)) key.classList.add('playing'); key.dataset.note = note; key.innerHTML = `<span>${noteName(note)}</span><small>${keyboardComputerKeys[index]?.toUpperCase() || ''}</small>`; key.setAttribute('aria-label', `${noteName(note)} ${keyboardComputerKeys[index] ? `tasto ${keyboardComputerKeys[index].toUpperCase()}` : ''}`); key.addEventListener('pointerdown', event => { event.preventDefault(); key.setPointerCapture(event.pointerId); toggleKeyboardNote(note); }); piano.appendChild(key);
   });
 }
 
@@ -399,6 +403,21 @@ function setSynthView(view) {
 function toggleKeyboardRec() {
   state.keyboardRec = !state.keyboardRec; state.keyboardHeldInput.clear(); state.keyboardRecBuffer.clear(); keyboardRecButton.classList.toggle('recording', state.keyboardRec); keyboardRecButton.setAttribute('aria-pressed', String(state.keyboardRec)); keyboardRecButton.textContent = state.keyboardRec ? 'STOP REC' : 'REC tastiera'; midiStatus.textContent = state.keyboardRec ? 'REC tastiera attivo: suona note o accordi MIDI' : 'REC tastiera fermato';
 }
+
+function previewKeyboardNoteOn(note, velocity = 100) {
+  if (state.selectedTrack === 3 || state.activeKeyboardNotes.has(note)) return;
+  send([0x90 | midiChannel(state.trackChannels[state.selectedTrack]), note, velocity]); state.activeKeyboardNotes.add(note);
+  if (state.keyboardRec) { state.keyboardHeldInput.add(note); state.keyboardRecBuffer.add(note); state.keyboardRecVelocity = Math.max(state.keyboardRecVelocity, velocity); }
+  if (state.synthView === 'keyboard') renderSynthKeyboard();
+}
+
+function previewKeyboardNoteOff(note) {
+  send([0x80 | midiChannel(state.trackChannels[state.selectedTrack]), note, 0]); state.activeKeyboardNotes.delete(note); state.keyboardHeldInput.delete(note);
+  if (state.keyboardRec && state.keyboardHeldInput.size === 0) commitKeyboardChord();
+  if (state.synthView === 'keyboard') renderSynthKeyboard();
+}
+
+function isTextEditingTarget(target) { return ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target?.tagName); }
 
 function commitKeyboardChord() {
   if (!state.keyboardRecBuffer.size || state.selectedTrack === 3) return;
@@ -974,6 +993,17 @@ document.getElementById('sync-device').addEventListener('click', syncDevice);
 document.getElementById('synth-grid-view').addEventListener('click', () => setSynthView('grid'));
 document.getElementById('synth-keyboard-view').addEventListener('click', () => setSynthView('keyboard'));
 keyboardRecButton.addEventListener('click', toggleKeyboardRec);
+document.getElementById('keyboard-oct-down').addEventListener('click', () => { state.keyboardOctave = Math.max(1, state.keyboardOctave - 1); renderSynthKeyboard(); });
+document.getElementById('keyboard-oct-up').addEventListener('click', () => { state.keyboardOctave = Math.min(7, state.keyboardOctave + 1); renderSynthKeyboard(); });
+const heldComputerKeys = new Map();
+document.addEventListener('keydown', event => {
+  if (state.synthView !== 'keyboard' || state.selectedTrack === 3 || isTextEditingTarget(event.target)) return;
+  const key = event.key.toLowerCase(); const index = keyboardComputerKeys.indexOf(key); if (index < 0 || event.repeat || heldComputerKeys.has(key)) return;
+  const note = pianoNotes()[index]; if (note == null) return; event.preventDefault(); heldComputerKeys.set(key, note); previewKeyboardNoteOn(note, 100);
+});
+document.addEventListener('keyup', event => {
+  const key = event.key.toLowerCase(); const note = heldComputerKeys.get(key); if (note == null) return; event.preventDefault(); heldComputerKeys.delete(key); previewKeyboardNoteOff(note);
+});
 deviceLevel.addEventListener('input', () => { deviceLevelValue.textContent = deviceLevel.value; scheduleDeviceWrite('mix'); });
 deviceMute.addEventListener('change', () => scheduleDeviceWrite('mix'));
 devicePreset.addEventListener('change', () => scheduleDeviceWrite('preset'));

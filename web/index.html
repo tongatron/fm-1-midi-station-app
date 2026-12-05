@@ -77,12 +77,12 @@
       </div>
       <div class="synth-view-toolbar" id="synth-view-toolbar" aria-label="Vista synth">
         <div class="view-switch"><button class="button active" id="synth-grid-view" type="button">Griglia</button><button class="button" id="synth-keyboard-view" type="button">Tastiera</button></div>
-        <div class="keyboard-actions"><span id="keyboard-step-label">Step 01 selezionato</span><button class="button" id="keyboard-rec" type="button" aria-pressed="false">REC tastiera</button></div>
+        <div class="keyboard-actions"><button class="button" id="keyboard-oct-down" type="button">OCT−</button><span id="keyboard-octave-label">OCT 3</span><button class="button" id="keyboard-oct-up" type="button">OCT+</button><span id="keyboard-step-label">Step 01 selezionato</span><button class="button" id="keyboard-rec" type="button" aria-pressed="false">REC tastiera</button></div>
       </div>
       <div class="keyboard-editor" id="keyboard-editor" hidden>
         <div class="keyboard-step-bank" id="keyboard-step-bank" aria-label="Step da modificare"></div>
         <div class="piano-wrap"><div class="piano" id="piano" aria-label="Tastiera synth"></div></div>
-        <p class="hint">Seleziona uno step e tocca i tasti per aggiungere o rimuovere note. Con REC tastiera attivo, suona una nota o un accordo MIDI: le note tenute insieme vengono registrate nello stesso step e poi si passa al successivo.</p>
+        <p class="hint">La tastiera mostra due ottave. Usa OCT−/OCT+ o i tasti del computer da A per suonare. Seleziona uno step e tocca i tasti per aggiungere o rimuovere note; con REC tastiera attivo, suona una nota o un accordo MIDI.</p>
       </div>
       <div class="grid-wrap"><div class="step-grid" id="step-grid" aria-label="Griglia sequencer Sloop"></div></div>
       <div class="step-editor" id="step-editor"></div>
